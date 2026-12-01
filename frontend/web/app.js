@@ -1539,12 +1539,12 @@ function renderOrderHtml(o) {
   else if (o.status === 'READY') currentIdx = 2;
   else if (o.status === 'OUT_FOR_DELIVERY') currentIdx = 3;
   else if (o.status === 'DELIVERED' || o.status === 'PICKED_UP' || o.status === 'DONE') currentIdx = 4;
-  else if (o.status === 'CANCELLED') currentIdx = -1;
+  else if (o.status === 'CANCELLED' || o.status === 'RETURNED') currentIdx = -1;
 
   const cancellable = ['PENDING', 'CONFIRMED'].indexOf(o.status) !== -1;
   const itemsText = o.items.map(i => i.quantity + 'x ' + escapeHtml(i.product_name)).join(', ');
 
-  const pipelineHtml = o.status !== 'CANCELLED'
+  const pipelineHtml = (o.status !== 'CANCELLED' && o.status !== 'RETURNED')
     ? '<div class="pipeline-steps">' + steps.map((s, idx) => {
         const isCompleted = idx < currentIdx;
         const isActive = idx === currentIdx;
@@ -1555,7 +1555,9 @@ function renderOrderHtml(o) {
           '<div class="pipeline-step-desc">' + s.desc + '</div>' +
         '</div>';
       }).join('') + '</div>'
-    : '<div style="padding:16px; background:rgba(231,76,60,0.1); color:var(--danger); border-radius:10px; font-weight:700; text-align:center; margin:16px 0;">This order has been cancelled.</div>';
+    : '<div style="padding:16px; background:rgba(231,76,60,0.1); color:var(--danger); border-radius:10px; font-weight:700; text-align:center; margin:16px 0;">' + (o.status === 'RETURNED' ? 'This Order has been returned' : 'This order has been cancelled.') + '</div>';
+
+  const displayStatusText = o.status === 'DELIVERED' ? 'COLLECTED' : o.status.replace(/_/g, ' ');
 
   return '' +
     '<div class="order-tracker-box">' +
@@ -1565,7 +1567,7 @@ function renderOrderHtml(o) {
           '<h3 style="font-size:20px; color:var(--primary);">' + o.order_number + '</h3>' +
         '</div>' +
         '<div style="display:flex; gap:10px; align-items:center;">' +
-          '<span class="status-badge status-' + o.status + '">' + o.status.replace(/_/g, ' ') + '</span>' +
+          '<span class="status-badge status-' + o.status + '">' + displayStatusText + '</span>' +
           '<span class="status-badge status-' + o.payment_status + '"><i class="fa-solid fa-credit-card"></i> ' + o.payment_status + '</span>' +
         '</div>' +
       '</div>' +
@@ -1908,6 +1910,7 @@ const KANBAN_COLUMNS = [
   { status: 'CONFIRMED', label: 'Confirmed', next: 'PREPARING' },
   { status: 'PREPARING', label: 'Preparing', next: 'READY' },
   { status: 'READY', label: 'Ready', next: null },
+  { status: 'OUT_FOR_DELIVERY', label: 'End', next: null },
   { status: 'DONE', label: 'Delivered / Picked Up', next: null },
 ];
 
@@ -1936,7 +1939,7 @@ let kanbanOrdersCache = [];
 function renderKanbanFromCache() {
   const el = document.getElementById('kanban-board');
   if (!el) return;
-  const groups = { PENDING: [], CONFIRMED: [], PREPARING: [], READY: [], DONE: [] };
+  const groups = { PENDING: [], CONFIRMED: [], PREPARING: [], READY: [], OUT_FOR_DELIVERY: [], DONE: [] };
   kanbanOrdersCache.forEach(o => {
     if (o.status === 'DELIVERED' || o.status === 'PICKED_UP') groups.DONE.push(o);
     else if (groups[o.status]) groups[o.status].push(o);
@@ -1956,11 +1959,16 @@ function renderKanbanFromCache() {
         const label = o.order_type === 'DELIVERY' ? 'Send Out for Delivery' : 'Mark Picked Up';
         readyBtn = '<button class="btn-primary btn-sm" style="margin-top:8px; width:100%; justify-content:center;" onclick="advanceOrder(' + o.id + ", '" + target + "')\">" + label + '</button>';
       }
+      let endBtns = '';
+      if (col.status === 'OUT_FOR_DELIVERY') {
+        endBtns = '<button class="btn-primary btn-sm" style="margin-top:8px; width:100%; justify-content:center;" onclick="advanceOrder(' + o.id + ", 'DELIVERED')\">Collected</button>" +
+          '<button class="btn-danger-sm" style="margin-top:6px; width:100%;" onclick="advanceOrder(' + o.id + ", 'RETURNED')\">Returned</button>";
+      }
       const receiptBtn = o.has_receipt ? '<a class="btn-secondary btn-sm" style="margin-top:6px; width:100%; display:inline-flex; justify-content:center; gap:6px; text-decoration:none;" href="' + API_BASE + '/orders/' + o.id + '/receipt" target="_blank" download><i class="fa-solid fa-file-arrow-down"></i> Payment Receipt</a>' : '';
-      const cancelBtn = col.status !== 'DONE' ? '<button class="btn-danger-sm" style="margin-top:6px; width:100%;" onclick="advanceOrder(' + o.id + ", 'CANCELLED')\">Cancel</button>" : '';
+      const cancelBtn = (col.status !== 'DONE' && col.status !== 'OUT_FOR_DELIVERY') ? '<button class="btn-danger-sm" style="margin-top:6px; width:100%;" onclick="advanceOrder(' + o.id + ", 'CANCELLED')\">Cancel</button>" : '';
       return '<div class="order-card"><div style="font-weight:700; font-size:14px;">#' + o.order_number + '</div>' +
         '<div style="font-size:12px; color:var(--text-muted);">' + escapeHtml(o.customer_name || 'Guest') + ' &middot; ' + o.order_type + '</div>' +
-        '<div style="margin-top:8px; font-weight:800; color:var(--primary);">' + money(o.total) + '</div>' + nextBtn + receiptBtn + readyBtn + cancelBtn + '</div>';
+        '<div style="margin-top:8px; font-weight:800; color:var(--primary);">' + money(o.total) + '</div>' + nextBtn + receiptBtn + readyBtn + endBtns + cancelBtn + '</div>';
     }).join('') || '<p style="font-size:13px; color:var(--text-muted); padding:8px;">No orders</p>';
     const content = col.status === 'DONE'
       ? '<div class="kanban-scroll-list">' + cards + '</div>'

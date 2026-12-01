@@ -32,7 +32,7 @@ TRANSITIONS: dict[S, set[S]] = {
     S.CONFIRMED: {S.PREPARING, S.CANCELLED},
     S.PREPARING: {S.READY, S.CANCELLED},
     S.READY: {S.OUT_FOR_DELIVERY, S.PICKED_UP, S.CANCELLED},
-    S.OUT_FOR_DELIVERY: {S.DELIVERED},
+    S.OUT_FOR_DELIVERY: {S.DELIVERED, S.RETURNED},
 }
 
 CUSTOMER_MESSAGES = {
@@ -43,6 +43,7 @@ CUSTOMER_MESSAGES = {
     S.DELIVERED: "has been delivered. Enjoy!",
     S.PICKED_UP: "has been picked up. Enjoy!",
     S.CANCELLED: "was cancelled by the bakery",
+    S.RETURNED: "has been returned",
 }
 
 
@@ -105,7 +106,7 @@ def change_status(db: Session, *, user: User, order_id: int, new_status: S, note
         raise ServiceError("Only pickup orders can be marked as picked up", 400)
 
     old = order.status
-    if new_status == S.CANCELLED:
+    if new_status in (S.CANCELLED, S.RETURNED):
         inventory_service.release_reservation(db, order)
         db.query(CouponUsage).filter(CouponUsage.order_id == order.id).delete()
     if new_status == S.CONFIRMED:
@@ -117,8 +118,7 @@ def change_status(db: Session, *, user: User, order_id: int, new_status: S, note
                 p.paid_at = datetime.now(timezone.utc).isoformat()
     if new_status in (S.DELIVERED, S.PICKED_UP):
         inventory_service.complete_sale(db, order, user.id)
-        if order.payment_status == PaymentStatus.UNPAID and order.payments and all(
-                p.method == PaymentMethod.CASH for p in order.payments):
+        if order.payment_status == PaymentStatus.UNPAID:
             order.payment_status = PaymentStatus.PAID
             for p in order.payments:
                 p.status = PaymentStatus.PAID

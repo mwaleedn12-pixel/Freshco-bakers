@@ -35,6 +35,7 @@ class OrderStatus(str, enum.Enum):
     DELIVERED = "DELIVERED"
     PICKED_UP = "PICKED_UP"
     CANCELLED = "CANCELLED"
+    RETURNED = "RETURNED"
     REFUNDED = "REFUNDED"
 
 
