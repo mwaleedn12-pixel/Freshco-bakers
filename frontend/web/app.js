@@ -319,6 +319,7 @@ function logout(notify) {
   state.currentRole = 'customer';
   state.currentTab = 'home';
   localStorage.removeItem('access_token');
+  setHashTab('customer', 'home');
   if (notify) { showToast('Signed out.', 'info'); renderApp(); }
 }
 
@@ -400,6 +401,8 @@ function switchRole(role) {
 }
 
 function switchTab(tab) {
+  if (isAdminOrOwner()) { switchAdminTab('overview'); return; }
+  if (isLoggedIn() && state.currentUser.role === 'cashier') { switchRole('pos'); return; }
   state.currentRole = 'customer';
   state.currentTab = tab;
   document.querySelectorAll('#customer-nav .nav-link').forEach(l => l.classList.remove('active'));
@@ -890,10 +893,15 @@ function renderWishlistModal() {
       '</div>' +
       '<div style="display:flex; gap:8px; align-items:center;">' +
         '<button class="btn-primary btn-sm" onclick="addToCart(' + p.id + ')"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>' +
-        '<button class="btn-danger-sm" onclick="toggleWishlist(' + p.id + ').then(() => renderWishlistModal())"><i class="fa-solid fa-trash"></i> Remove</button>' +
+        '<button class="btn-danger-sm" onclick="removeFromWishlistModal(' + p.id + ')"><i class="fa-solid fa-trash"></i> Remove</button>' +
       '</div>' +
     '</div>'
   ).join('');
+}
+
+async function removeFromWishlistModal(productId) {
+  await toggleWishlist(productId);
+  renderWishlistModal();
 }
 
 function toggleCartModal() {
@@ -1150,6 +1158,7 @@ async function handleCheckout() {
           address_id: addressId,
           customer_name: customerName,
           customer_phone: customerPhone,
+          payment_method: paymentMethod === 'ONLINE' ? 'ONLINE' : 'CASH',
           notes: notes
         }
       });
@@ -1168,6 +1177,7 @@ async function handleCheckout() {
           customer_name: customerName,
           customer_phone: customerPhone,
           delivery_address: line1,
+          payment_method: paymentMethod === 'ONLINE' ? 'ONLINE' : 'CASH',
           notes: notes,
           items: state.cart.map(i => ({ product_id: i.product_id, quantity: i.quantity }))
         }
@@ -1194,16 +1204,7 @@ async function handleCheckout() {
     showToast('Order #' + (order.order_number || order.id) + ' confirmed!', 'success');
     openOrderConfirmModal(order, customerName, customerPhone);
   } catch (e) {
-    const paymentMethod = document.getElementById('checkout-payment-method') ? document.getElementById('checkout-payment-method').value : 'COD';
-  const receiptFileInput = document.getElementById('checkout-receipt-file');
-  const receiptFile = (paymentMethod === 'ONLINE' && receiptFileInput && receiptFileInput.files) ? receiptFileInput.files[0] : null;
-  if (paymentMethod === 'ONLINE' && !receiptFile) {
-    showToast('Please upload your Payment Receipt (jpg, png, or pdf) for EasyPaisa/JazzCash.', 'error');
-    if (receiptFileInput) receiptFileInput.focus();
-    return;
-  }
-
-  const placeBtn = document.getElementById('btn-place-order');
+    const placeBtn = document.getElementById('btn-place-order');
     if (placeBtn) {
       placeBtn.disabled = false;
       placeBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Place Order';
@@ -1959,7 +1960,7 @@ function renderKanbanFromCache() {
       const cancelBtn = col.status !== 'DONE' ? '<button class="btn-danger-sm" style="margin-top:6px; width:100%;" onclick="advanceOrder(' + o.id + ", 'CANCELLED')\">Cancel</button>" : '';
       return '<div class="order-card"><div style="font-weight:700; font-size:14px;">#' + o.order_number + '</div>' +
         '<div style="font-size:12px; color:var(--text-muted);">' + escapeHtml(o.customer_name || 'Guest') + ' &middot; ' + o.order_type + '</div>' +
-        '<div style="margin-top:8px; font-weight:800; color:var(--primary);">' + money(o.total) + '</div>' + nextBtn + readyBtn + receiptBtn + cancelBtn + '</div>';
+        '<div style="margin-top:8px; font-weight:800; color:var(--primary);">' + money(o.total) + '</div>' + nextBtn + receiptBtn + readyBtn + cancelBtn + '</div>';
     }).join('') || '<p style="font-size:13px; color:var(--text-muted); padding:8px;">No orders</p>';
     const content = col.status === 'DONE'
       ? '<div class="kanban-scroll-list">' + cards + '</div>'
