@@ -548,7 +548,6 @@ function productCard(p) {
       '<div class="product-info" style="display:flex; flex-direction:column; flex:1;">' +
         '<h3 class="product-title">' + escapeHtml(p.name) + '</h3>' +
         '<p class="product-desc">' + escapeHtml(p.description || 'Delicious freshly baked artisan item.') + '</p>' +
-        ratingHtml(p) +
         '<div style="margin-bottom:8px;">' + (unavailable
           ? '<span class="status-badge status-CANCELLED">Out of Stock</span>'
           : '<span class="status-badge status-DELIVERED">AVAILABLE</span>') + '</div>' +
@@ -889,7 +888,10 @@ function renderWishlistModal() {
         '<div style="font-weight:700; font-size:14px;">' + escapeHtml(p.name) + '</div>' +
         '<div style="font-size:13px; color:var(--accent); font-weight:700;">' + money(p.sale_price != null ? p.sale_price : p.price) + '</div>' +
       '</div>' +
-      '<button class="btn-primary btn-sm" onclick="addToCart(' + p.id + ')"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>' +
+      '<div style="display:flex; gap:8px; align-items:center;">' +
+        '<button class="btn-primary btn-sm" onclick="addToCart(' + p.id + ')"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>' +
+        '<button class="btn-danger-sm" onclick="toggleWishlist(' + p.id + ').then(() => renderWishlistModal())"><i class="fa-solid fa-trash"></i> Remove</button>' +
+      '</div>' +
     '</div>'
   ).join('');
 }
