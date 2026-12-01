@@ -139,7 +139,7 @@ window.addEventListener('hashchange', () => {
 function getHashTab() {
   const hash = (window.location.hash || '').replace('#', '').trim();
   const validCustomerTabs = ['home', 'catalog', 'cake', 'orders'];
-  const validAdminTabs = ['overview', 'products', 'orders-kanban', 'staff', 'settings'];
+  const validAdminTabs = ['overview', 'products', 'orders-kanban', 'settings'];
   if (validCustomerTabs.indexOf(hash) !== -1) return { role: 'customer', tab: hash };
   if (validAdminTabs.indexOf(hash) !== -1) return { role: 'admin', tab: hash };
   if (hash === 'pos') return { role: 'pos', tab: 'pos' };
@@ -473,6 +473,7 @@ function renderApp() {
   const customerNav = document.getElementById('customer-nav');
   const adminNav = document.getElementById('admin-nav');
   const cartBtn = document.getElementById('cart-btn');
+  const wishlistBtn = document.getElementById('wishlist-btn');
 
   if (customerNav) {
     customerNav.style.display = state.currentRole === 'customer' ? 'block' : 'none';
@@ -487,6 +488,10 @@ function renderApp() {
     if (activeAdminNav) activeAdminNav.classList.add('active');
   }
   if (cartBtn) cartBtn.style.display = state.currentRole === 'customer' ? 'flex' : 'none';
+  if (wishlistBtn) {
+    wishlistBtn.style.display = (state.currentRole === 'customer' && isLoggedIn() && !isStaff()) ? 'flex' : 'none';
+    updateWishlistBadge();
+  }
 
   if (state.currentRole === 'customer') {
     if (state.currentTab === 'home') container.innerHTML = renderCustomerHome();
@@ -499,7 +504,6 @@ function renderApp() {
     if (state.currentTab === 'overview') renderAdminDashboard(container);
     else if (state.currentTab === 'products') renderAdminProducts(container);
     else if (state.currentTab === 'orders-kanban') renderAdminKanban(container);
-    else if (state.currentTab === 'staff') renderAdminStaff(container);
     else if (state.currentTab === 'settings') renderAdminSettings(container);
   } else if (state.currentRole === 'pos') {
     if (!isStaff()) { container.innerHTML = renderAccessDenied('POS Counter Billing'); return; }
@@ -721,7 +725,22 @@ function renderCustomerHome() {
     '</div>' +
     (toShow.length
       ? '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:24px; margin-bottom:40px;">' + toShow.map(productCard).join('') + '</div>'
-      : '<div class="empty-state"><i class="fa-solid fa-bread-slice"></i><p>No products yet — add some from the Admin Dashboard.</p></div>') +
+      : '<div class="empty-state"><i class="fa-solid fa-bread-slice"></i><p>Products have not been loaded yet</p></div>') +
+
+    ((isLoggedIn() && !isStaff()) ? (function () {
+      const wishlisted = state.products.filter(p => state.wishlistIds.indexOf(p.id) !== -1);
+      const favToShow = wishlisted.slice(0, 4);
+      return '<div style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:center;">' +
+        '<div>' +
+          '<h2 style="font-size:24px; color:var(--text-main);">Your Favorites</h2>' +
+          '<p style="color:var(--text-muted); font-size:14px;">Your hand-picked wishlisted items</p>' +
+        '</div>' +
+        '<a href="javascript:void(0)" onclick="toggleWishlistModal()" style="color:var(--primary); font-weight:700; text-decoration:none; font-size:15px;">View Wishlist (' + wishlisted.length + ') &rarr;</a>' +
+      '</div>' +
+      (favToShow.length
+        ? '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:24px; margin-bottom:40px;">' + favToShow.map(productCard).join('') + '</div>'
+        : '<div class="empty-state" style="margin-bottom:40px;"><i class="fa-regular fa-heart"></i><p>You have not wishlisted any items</p></div>');
+    })() : '') +
 
     '<!-- Custom Cake Studio CTA Strip -->' +
     '<div class="section-card" style="background:linear-gradient(135deg, #FAF5EF, #F3E5D8); border-color:var(--accent); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; margin-bottom:40px; padding:32px;">' +
@@ -842,6 +861,39 @@ function updateCartBadge() {
   if (el) el.innerText = count;
 }
 
+function updateWishlistBadge() {
+  const el = document.getElementById('wishlist-count');
+  if (el) el.innerText = state.wishlistIds ? state.wishlistIds.length : 0;
+}
+
+function toggleWishlistModal() {
+  const modal = document.getElementById('wishlist-modal');
+  if (!modal) return;
+  const willOpen = !modal.classList.contains('active');
+  if (willOpen) renderWishlistModal();
+  modal.classList.toggle('active');
+}
+
+function renderWishlistModal() {
+  const body = document.getElementById('wishlist-modal-body');
+  if (!body) return;
+  const wishlisted = state.products.filter(p => state.wishlistIds.indexOf(p.id) !== -1);
+  if (!wishlisted.length) {
+    body.innerHTML = '<div class="empty-state"><i class="fa-regular fa-heart"></i><p>You have not wishlisted any items.</p>' +
+      '<button class="btn-primary" onclick="toggleWishlistModal(); switchTab(\'catalog\');" style="margin-top:12px;">Browse Menu</button></div>';
+    return;
+  }
+  body.innerHTML = wishlisted.map(p => '' +
+    '<div class="cart-item-row" style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--border);">' +
+      '<div style="flex:1;">' +
+        '<div style="font-weight:700; font-size:14px;">' + escapeHtml(p.name) + '</div>' +
+        '<div style="font-size:13px; color:var(--accent); font-weight:700;">' + money(p.sale_price != null ? p.sale_price : p.price) + '</div>' +
+      '</div>' +
+      '<button class="btn-primary btn-sm" onclick="addToCart(' + p.id + ')"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>' +
+    '</div>'
+  ).join('');
+}
+
 function toggleCartModal() {
   const modal = document.getElementById('cart-modal');
   const willOpen = !modal.classList.contains('active');
@@ -953,15 +1005,24 @@ function renderCartModal() {
 
         '<!-- Payment Method -->' +
         '<div class="form-group" style="margin-bottom:10px;"><label class="form-label" style="font-size:12px;">Payment Method</label>' +
-          '<select id="checkout-payment-method" class="form-select">' +
+          '<select id="checkout-payment-method" class="form-select" onchange="toggleReceiptField()">' +
             '<option value="COD">Cash on Delivery (COD)</option>' +
             '<option value="ONLINE">EasyPaisa/JazzCash</option>' +
           '</select></div>' +
 
+        '<!-- Payment Receipt (only for EasyPaisa/JazzCash) -->' +
+        '<div class="form-group" id="checkout-receipt-group" style="display:none; margin-bottom:10px;">' +
+          '<label class="form-label" style="font-size:12px;">Payment Receipt <span style="color:var(--danger);">*</span></label>' +
+          '<input type="file" id="checkout-receipt-file" class="form-control" accept=".jpg,.jpeg,.png,.pdf">' +
+        '</div>' +
+
         '<!-- Promo Code Box -->' +
-        '<div style="margin:10px 0; display:flex; gap:8px;">' +
-          '<input type="text" id="coupon-input" class="form-control" value="' + escapeHtml(appliedCouponCode) + '" style="text-transform:uppercase; font-size:13px;">' +
-          '<button type="button" class="btn-secondary" onclick="applyPromoCode()" style="padding:8px 16px; font-weight:700;">Apply</button>' +
+        '<div class="form-group" style="margin:10px 0;">' +
+          '<label class="form-label" style="font-size:12px;">PROMO CODE</label>' +
+          '<div style="display:flex; gap:8px;">' +
+            '<input type="text" id="coupon-input" class="form-control" value="' + escapeHtml(appliedCouponCode) + '" style="text-transform:uppercase; font-size:13px;">' +
+            '<button type="button" class="btn-secondary" onclick="applyPromoCode()" style="padding:8px 16px; font-weight:700;">Apply</button>' +
+          '</div>' +
         '</div>' +
 
         '<!-- Amount calculation box -->' +
@@ -1001,6 +1062,17 @@ function updateCartPaymentMethods() {
       '<option value="CARD">Credit/Debit Card (POS)</option>' +
       '<option value="ONLINE">EasyPaisa/JazzCash</option>';
   }
+  toggleReceiptField();
+}
+
+function toggleReceiptField() {
+  const payEl = document.getElementById('checkout-payment-method');
+  const receiptGroup = document.getElementById('checkout-receipt-group');
+  const receiptInput = document.getElementById('checkout-receipt-file');
+  if (!payEl || !receiptGroup) return;
+  const isOnline = payEl.value === 'ONLINE';
+  receiptGroup.style.display = isOnline ? 'block' : 'none';
+  if (!isOnline && receiptInput) receiptInput.value = '';
 }
 
 async function handleCheckout() {
@@ -1032,6 +1104,15 @@ async function handleCheckout() {
   if (!phonePattern.test(customerPhone)) {
     showToast('Please enter WhatsApp number in 03xxxxxxxxx format (must be exactly 11 digits starting with 03).', 'error');
     document.getElementById('checkout-phone').focus();
+    return;
+  }
+
+  const paymentMethod = document.getElementById('checkout-payment-method') ? document.getElementById('checkout-payment-method').value : 'COD';
+  const receiptFileInput = document.getElementById('checkout-receipt-file');
+  const receiptFile = (paymentMethod === 'ONLINE' && receiptFileInput && receiptFileInput.files) ? receiptFileInput.files[0] : null;
+  if (paymentMethod === 'ONLINE' && !receiptFile) {
+    showToast('Please upload your Payment Receipt (jpg, png, or pdf) for EasyPaisa/JazzCash.', 'error');
+    if (receiptFileInput) receiptFileInput.focus();
     return;
   }
 
@@ -1095,6 +1176,15 @@ async function handleCheckout() {
     }
 
     state.cart = [];
+    if (receiptFile && order && order.id) {
+      const fd = new FormData();
+      fd.append('file', receiptFile);
+      await fetch(`${API_BASE}/orders/${order.id}/receipt`, {
+        method: 'POST',
+        headers: state.token ? { 'Authorization': `Bearer ${state.token}` } : {},
+        body: fd,
+      }).catch(() => {});
+    }
     appliedCouponDiscount = 0;
     appliedCouponCode = '';
     updateCartBadge();
@@ -1102,7 +1192,16 @@ async function handleCheckout() {
     showToast('Order #' + (order.order_number || order.id) + ' confirmed!', 'success');
     openOrderConfirmModal(order, customerName, customerPhone);
   } catch (e) {
-    const placeBtn = document.getElementById('btn-place-order');
+    const paymentMethod = document.getElementById('checkout-payment-method') ? document.getElementById('checkout-payment-method').value : 'COD';
+  const receiptFileInput = document.getElementById('checkout-receipt-file');
+  const receiptFile = (paymentMethod === 'ONLINE' && receiptFileInput && receiptFileInput.files) ? receiptFileInput.files[0] : null;
+  if (paymentMethod === 'ONLINE' && !receiptFile) {
+    showToast('Please upload your Payment Receipt (jpg, png, or pdf) for EasyPaisa/JazzCash.', 'error');
+    if (receiptFileInput) receiptFileInput.focus();
+    return;
+  }
+
+  const placeBtn = document.getElementById('btn-place-order');
     if (placeBtn) {
       placeBtn.disabled = false;
       placeBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Place Order';
@@ -1854,10 +1953,11 @@ function renderKanbanFromCache() {
         const label = o.order_type === 'DELIVERY' ? 'Send Out for Delivery' : 'Mark Picked Up';
         readyBtn = '<button class="btn-primary btn-sm" style="margin-top:8px; width:100%; justify-content:center;" onclick="advanceOrder(' + o.id + ", '" + target + "')\">" + label + '</button>';
       }
+      const receiptBtn = o.has_receipt ? '<a class="btn-secondary btn-sm" style="margin-top:6px; width:100%; display:inline-flex; justify-content:center; gap:6px; text-decoration:none;" href="' + API_BASE + '/orders/' + o.id + '/receipt" target="_blank" download><i class="fa-solid fa-file-arrow-down"></i> Payment Receipt</a>' : '';
       const cancelBtn = col.status !== 'DONE' ? '<button class="btn-danger-sm" style="margin-top:6px; width:100%;" onclick="advanceOrder(' + o.id + ", 'CANCELLED')\">Cancel</button>" : '';
       return '<div class="order-card"><div style="font-weight:700; font-size:14px;">#' + o.order_number + '</div>' +
         '<div style="font-size:12px; color:var(--text-muted);">' + escapeHtml(o.customer_name || 'Guest') + ' &middot; ' + o.order_type + '</div>' +
-        '<div style="margin-top:8px; font-weight:800; color:var(--primary);">' + money(o.total) + '</div>' + nextBtn + readyBtn + cancelBtn + '</div>';
+        '<div style="margin-top:8px; font-weight:800; color:var(--primary);">' + money(o.total) + '</div>' + nextBtn + readyBtn + receiptBtn + cancelBtn + '</div>';
     }).join('') || '<p style="font-size:13px; color:var(--text-muted); padding:8px;">No orders</p>';
     const content = col.status === 'DONE'
       ? '<div class="kanban-scroll-list">' + cards + '</div>'
@@ -2073,7 +2173,7 @@ async function renderAdminSettings(container) {
     '<div class="section-card" id="settings-form-wrap" style="margin-bottom:24px;"><p style="color:var(--text-muted);">Loading...</p></div>' +
     '<div class="section-card" id="admin-password-wrap">' +
       '<h3 style="margin-bottom:14px; font-size:18px;">Admin Account Password</h3>' +
-      '<form onsubmit="event.preventDefault(); showToast(\'Password update will be enabled soon.\', \'info\');">' +
+      '<form onsubmit="handleAdminChangePassword(event)">' +
         '<div class="form-group"><label class="form-label">Current Password</label><input id="admin-current-pw" type="password" class="form-control"></div>' +
         '<div class="form-group"><label class="form-label">New Password</label><input id="admin-new-pw" type="password" class="form-control"></div>' +
         '<div class="form-group"><label class="form-label">Confirm New Password</label><input id="admin-confirm-pw" type="password" class="form-control"></div>' +
@@ -2124,6 +2224,57 @@ async function handleSaveSettings(event) {
   catch (e) { showToast(e.message, 'error'); }
 }
 
+async function handleAdminChangePassword(event) {
+  event.preventDefault();
+  const old_password = document.getElementById('admin-current-pw').value;
+  const new_password = document.getElementById('admin-new-pw').value;
+  const confirm_pw = document.getElementById('admin-confirm-pw').value;
+  if (new_password !== confirm_pw) {
+    showToast('New passwords do not match.', 'error');
+    return;
+  }
+  try {
+    await apiFetch('/auth/change-password', { method: 'POST', body: { old_password, new_password } });
+    showToast('Admin password updated successfully.', 'success');
+    event.target.reset();
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
+function openCashierPwModal() {
+  const m = document.getElementById('cashier-pw-modal');
+  if (m) m.classList.add('active');
+}
+
+function closeCashierPwModal() {
+  const m = document.getElementById('cashier-pw-modal');
+  if (m) m.classList.remove('active');
+}
+
+async function handleCashierChangePassword(event) {
+  event.preventDefault();
+  const old_password = document.getElementById('cashier-old-pw').value;
+  const new_password = document.getElementById('cashier-new-pw').value;
+  const confirm_pw = document.getElementById('cashier-confirm-pw').value;
+  if (new_password !== confirm_pw) {
+    showToast('New passwords do not match.', 'error');
+    return;
+  }
+  const btn = document.getElementById('cashier-pw-submit-btn');
+  if (btn) btn.disabled = true;
+  try {
+    await apiFetch('/auth/change-password', { method: 'POST', body: { old_password, new_password } });
+    showToast('Cashier password updated successfully.', 'success');
+    event.target.reset();
+    closeCashierPwModal();
+  } catch (e) {
+    showToast(e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 // =================================================================
 //  POS VIEW
 // =================================================================
@@ -2141,6 +2292,10 @@ function renderPOSView(container) {
     '</div>').join('');
 
   container.innerHTML = '' +
+    '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">' +
+      '<h2><i class="fa-solid fa-cash-register"></i> POS Counter Billing</h2>' +
+      '<button class="btn-secondary" onclick="openCashierPwModal()"><i class="fa-solid fa-key"></i> Change Password</button>' +
+    '</div>' +
     '<div style="display:grid; grid-template-columns: 2fr 1fr; gap:24px;">' +
       '<div>' +
         '<div style="display:flex; gap:12px; margin-bottom:20px;">' +

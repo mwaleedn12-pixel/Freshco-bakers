@@ -51,12 +51,15 @@
           <li><a class="nav-link active" onclick="switchAdminTab('overview')" id="admin-nav-overview">Overview</a></li>
           <li><a class="nav-link" onclick="switchAdminTab('products')" id="admin-nav-products">Products</a></li>
           <li><a class="nav-link" onclick="switchAdminTab('orders-kanban')" id="admin-nav-orders">Orders Board</a></li>
-          <li><a class="nav-link" onclick="switchAdminTab('staff')" id="admin-nav-staff">Staff</a></li>
           <li><a class="nav-link" onclick="switchAdminTab('settings')" id="admin-nav-settings">Settings</a></li>
         </ul>
       </nav>
 
       <div class="header-actions">
+        <div class="icon-btn" id="wishlist-btn" onclick="toggleWishlistModal()" title="View Wishlist" style="display:none;">
+          <i class="fa-regular fa-heart"></i>
+          <span class="badge" id="wishlist-count">0</span>
+        </div>
         <div class="icon-btn" id="cart-btn" onclick="toggleCartModal()" title="View Cart">
           <i class="fa-solid fa-basket-shopping"></i>
           <span class="badge" id="cart-count">0</span>
@@ -99,27 +102,6 @@
         <span id="auth-toggle-text">Don't have an account?</span>
         <a href="javascript:void(0)" onclick="toggleAuthMode()" style="color:var(--primary); font-weight:700; text-decoration:none;" id="auth-toggle-link">Register Now</a>
       </div>
-
-      <!-- Quick Demo Account Fill -->
-      <div style="margin-top:20px; padding-top:16px; border-top:1px dashed var(--border);">
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px; text-align:center; font-weight:600;">
-          Quick Demo Login:
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <button type="button" class="btn-secondary btn-sm" onclick="quickFillAuth('sara@gmail.com', 'password123', 'customer')">
-            <i class="fa-solid fa-user"></i> Customer (Sara)
-          </button>
-          <button type="button" class="btn-secondary btn-sm" onclick="quickFillAuth('cashier@freshco.com', 'password123', 'pos')">
-            <i class="fa-solid fa-cash-register"></i> Cashier (Ali)
-          </button>
-          <button type="button" class="btn-secondary btn-sm" onclick="quickFillAuth('admin@freshco.com', 'password123', 'admin')">
-            <i class="fa-solid fa-shield-halved"></i> Admin
-          </button>
-          <button type="button" class="btn-secondary btn-sm" onclick="quickFillAuth('owner@freshco.com', 'password123', 'admin')">
-            <i class="fa-solid fa-crown"></i> Owner (Waleed)
-          </button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -131,6 +113,42 @@
         <button class="btn-secondary" onclick="toggleCartModal()" style="padding:4px 10px;">✕</button>
       </div>
       <div id="cart-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Wishlist Modal -->
+  <div class="modal-overlay" id="wishlist-modal">
+    <div class="modal-card" style="width:620px; max-width:94vw; max-height:85vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2><i class="fa-solid fa-heart" style="color:var(--danger);"></i> Your Wishlist</h2>
+        <button class="btn-secondary" onclick="toggleWishlistModal()" style="padding:4px 10px;">✕</button>
+      </div>
+      <div id="wishlist-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Cashier Change Password Modal -->
+  <div class="modal-overlay" id="cashier-pw-modal">
+    <div class="modal-card" style="width:420px; max-width:94vw;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2><i class="fa-solid fa-key"></i> Change Password</h2>
+        <button class="btn-secondary" onclick="closeCashierPwModal()" style="padding:4px 10px;">✕</button>
+      </div>
+      <form onsubmit="handleCashierChangePassword(event)">
+        <div class="form-group">
+          <label class="form-label">Current Password</label>
+          <input type="password" id="cashier-old-pw" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password</label>
+          <input type="password" id="cashier-new-pw" class="form-control" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm New Password</label>
+          <input type="password" id="cashier-confirm-pw" class="form-control" required minlength="6">
+        </div>
+        <button type="submit" class="btn-primary" id="cashier-pw-submit-btn" style="width:100%; justify-content:center;">Update Password</button>
+      </form>
     </div>
   </div>
 
@@ -207,64 +225,9 @@
   </div>
 
   <!-- Website Footer -->
-  <footer class="app-footer" id="app-footer">
+  <footer class="app-footer" id="app-footer" style="padding:20px 0;">
     <div class="footer-container">
-      <div class="footer-grid">
-        <div class="footer-col brand-col">
-          <div class="brand-logo footer-logo">
-            <div class="brand-icon"><i class="fa-solid fa-wheat-awn"></i></div>
-            <div class="brand-text">
-              <span class="brand-title">Freshco Bakers</span>
-              <span class="brand-tagline">Pure Artisanal Indulgence</span>
-            </div>
-          </div>
-          <p class="footer-desc">Crafting hand-baked artisan sourdoughs, French viennoiserie, gourmet celebration cakes and savoury delicacies with 100% pure European butter and love.</p>
-          <div class="halal-badge"><i class="fa-solid fa-certificate"></i> 100% Halal &amp; ISO 22000 Certified Kitchen</div>
-        </div>
-
-        <div class="footer-col">
-          <h4>Explore Menu</h4>
-          <ul class="footer-links">
-            <li><a href="javascript:void(0)" onclick="switchTab('catalog'); filterCategoryByName('Cakes');">Celebration Cakes</a></li>
-            <li><a href="javascript:void(0)" onclick="switchTab('catalog'); filterCategoryByName('Breads');">Artisan Sourdough &amp; Breads</a></li>
-            <li><a href="javascript:void(0)" onclick="switchTab('catalog'); filterCategoryByName('Pastries');">Croissants &amp; Viennoiserie</a></li>
-            <li><a href="javascript:void(0)" onclick="switchTab('catalog'); filterCategoryByName('Savory');">Savouries &amp; Quiches</a></li>
-            <li><a href="javascript:void(0)" onclick="switchTab('cake')">Custom Cake Studio</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Bakery Location &amp; Hours</h4>
-          <div class="footer-info-item">
-            <i class="fa-solid fa-location-dot"></i>
-            <div><strong>Freshco Bakers:</strong><br>Ali Town Near Bank Alfalah, Adyala Road, Rawalpindi</div>
-          </div>
-          <div class="footer-info-item">
-            <i class="fa-solid fa-phone"></i>
-            <div><strong>Direct Hotline:</strong><br>0334-8984654</div>
-          </div>
-        </div>
-
-        <div class="footer-col">
-          <h4>Join The Freshco Club</h4>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Subscribe to get early morning bake alerts and 10% off your next online order.</p>
-          <form onsubmit="handleNewsletterSubmit(event)" class="newsletter-form">
-            <input type="email" id="newsletter-email" placeholder="Your email address" required class="form-control">
-            <button type="submit" class="btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
-          </form>
-          <div style="margin-top:16px;">
-            <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:6px;">Follow Our Bake Daily:</div>
-            <div class="social-icons">
-              <a href="javascript:void(0)" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
-              <a href="javascript:void(0)" class="social-btn"><i class="fa-brands fa-facebook"></i></a>
-              <a href="javascript:void(0)" class="social-btn"><i class="fa-brands fa-tiktok"></i></a>
-              <a href="https://wa.me/923348984654" target="_blank" class="social-btn"><i class="fa-brands fa-whatsapp"></i></a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
+      <div class="footer-bottom" style="border-top:none; padding-top:0; justify-content:center; text-align:center;">
         <div>© 2026 Freshco Bakers (Pvt) Ltd. All rights reserved. Baked fresh every single morning.</div>
       </div>
     </div>

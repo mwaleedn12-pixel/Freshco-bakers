@@ -119,6 +119,7 @@ class OrderAdminOut(OrderOut):
     customer_name: str | None = None
     customer_phone: str | None = None
     customer_email: str | None = None
+    has_receipt: bool = False
 
 
 class OrderAdminDetailOut(OrderAdminOut):

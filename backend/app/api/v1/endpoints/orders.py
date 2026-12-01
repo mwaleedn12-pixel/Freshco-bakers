@@ -1,6 +1,8 @@
 from datetime import date
+from pathlib import Path
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_roles
@@ -17,11 +19,24 @@ router = APIRouter()
 staff = require_roles("manager", "admin", "owner")
 
 
+RECEIPTS_DIR = Path(__file__).resolve().parents[4] / "uploads" / "receipts"
+RECEIPTS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _find_receipt_file(order_id: int) -> Path | None:
+    for ext in (".jpg", ".jpeg", ".png", ".pdf"):
+        p = RECEIPTS_DIR / f"order_{order_id}{ext}"
+        if p.exists():
+            return p
+    return None
+
+
 def _admin_out(order, customer) -> OrderAdminOut:
     return OrderAdminOut(**OrderOut.model_validate(order).model_dump(),
                          customer_name=customer.name if customer else None,
                          customer_phone=customer.phone if customer else None,
-                         customer_email=customer.email if customer else None)
+                         customer_email=customer.email if customer else None,
+                         has_receipt=_find_receipt_file(order.id) is not None)
 
 
 def _admin_detail(db: Session, order_id: int) -> OrderAdminDetailOut:
@@ -114,6 +129,32 @@ def update_payment(order_id: int, payload: PaymentUpdate, db: Session = Depends(
 
 
 # ------------------------------------------------------- customer (by id)
+@router.post("/{order_id}/receipt")
+async def upload_payment_receipt(order_id: int, file: UploadFile = File(...)):
+    """Upload payment receipt (jpg, png, pdf) for an order."""
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in (".jpg", ".jpeg", ".png", ".pdf"):
+        raise HTTPException(status_code=400, detail="Only jpg, png, and pdf files are allowed.")
+    # Remove any existing receipt for this order
+    for old_ext in (".jpg", ".jpeg", ".png", ".pdf"):
+        old_p = RECEIPTS_DIR / f"order_{order_id}{old_ext}"
+        if old_p.exists():
+            old_p.unlink()
+    dest = RECEIPTS_DIR / f"order_{order_id}{ext}"
+    content = await file.read()
+    dest.write_bytes(content)
+    return {"message": "Receipt uploaded", "filename": dest.name}
+
+
+@router.get("/{order_id}/receipt")
+def download_payment_receipt(order_id: int):
+    """Download payment receipt for an order."""
+    p = _find_receipt_file(order_id)
+    if not p:
+        raise HTTPException(status_code=404, detail="Payment receipt not found.")
+    return FileResponse(path=str(p), filename=p.name, media_type="application/octet-stream")
+
+
 @router.get("/{order_id}", response_model=OrderDetailOut)
 def get_order(order_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     return order_service.get_order(db, user, order_id)
