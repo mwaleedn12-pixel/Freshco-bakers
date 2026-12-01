@@ -892,8 +892,8 @@ function renderWishlistModal() {
         '<div style="font-size:13px; color:var(--accent); font-weight:700;">' + money(p.sale_price != null ? p.sale_price : p.price) + '</div>' +
       '</div>' +
       '<div style="display:flex; gap:8px; align-items:center;">' +
-        '<button class="btn-primary btn-sm" onclick="addToCart(' + p.id + ')"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>' +
         '<button class="btn-danger-sm" onclick="removeFromWishlistModal(' + p.id + ')"><i class="fa-solid fa-trash"></i> Remove</button>' +
+        '<button class="btn-primary btn-sm" onclick="addToCart(' + p.id + ')"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>' +
       '</div>' +
     '</div>'
   ).join('');

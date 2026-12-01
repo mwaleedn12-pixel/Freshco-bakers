@@ -108,6 +108,13 @@ def change_status(db: Session, *, user: User, order_id: int, new_status: S, note
     if new_status == S.CANCELLED:
         inventory_service.release_reservation(db, order)
         db.query(CouponUsage).filter(CouponUsage.order_id == order.id).delete()
+    if new_status == S.CONFIRMED:
+        if order.payment_status == PaymentStatus.UNPAID and order.payments and any(
+                p.method == PaymentMethod.ONLINE for p in order.payments):
+            order.payment_status = PaymentStatus.PAID
+            for p in order.payments:
+                p.status = PaymentStatus.PAID
+                p.paid_at = datetime.now(timezone.utc).isoformat()
     if new_status in (S.DELIVERED, S.PICKED_UP):
         inventory_service.complete_sale(db, order, user.id)
         if order.payment_status == PaymentStatus.UNPAID and order.payments and all(
