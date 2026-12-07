@@ -239,7 +239,9 @@ async function handleAuthSubmit(event) {
     if (state.authMode === 'login') {
       const data = await apiFetch('/auth/login', { method: 'POST', auth: false, body: { email: email, password: password } });
       applySession(data);
-      showToast('Welcome back, ' + data.user.name + ' (' + (data.user.role || 'customer') + ')!', 'success');
+      const roleName = data.user.role || 'customer';
+      const welcomeMsg = roleName === 'admin' ? 'Welcome, Admin!' : (roleName === 'cashier' ? 'Welcome, Cashier!' : ('Welcome, ' + data.user.name + '!'));
+      showToast(welcomeMsg, 'success');
     } else {
       const name = document.getElementById('auth-name').value.trim();
       const data = await apiFetch('/auth/register', {
@@ -2304,7 +2306,7 @@ async function handleCashierChangePassword(event) {
   if (btn) btn.disabled = true;
   try {
     await apiFetch('/auth/change-password', { method: 'POST', body: { old_password, new_password } });
-    showToast('Cashier password updated successfully.', 'success');
+    showToast('Password Updated Successfully', 'success');
     event.target.reset();
     closeCashierPwModal();
   } catch (e) {
