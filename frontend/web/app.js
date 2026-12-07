@@ -340,10 +340,18 @@ function updateUserUI() {
   const btnText = document.getElementById('user-btn-text');
   const userBtn = document.getElementById('user-btn');
   const userRoleBadge = document.getElementById('presentation-user-badge');
+  const dropdown = document.getElementById('customer-user-dropdown');
   if (state.currentUser) {
     const roleCapitalized = (state.currentUser.role || 'Customer').toUpperCase();
     if (btnText) btnText.innerText = state.currentUser.name;
-    if (userBtn) userBtn.onclick = function () { if (confirm('Sign out of Freshco Bakers (' + state.currentUser.name + ')?')) logout(); };
+    if (userBtn) {
+      if (!isStaff()) {
+        userBtn.onclick = function (e) { e.stopPropagation(); toggleCustomerDropdown(); };
+      } else {
+        if (dropdown) dropdown.style.display = 'none';
+        userBtn.onclick = function () { if (confirm('Sign out of Freshco Bakers (' + state.currentUser.name + ')?')) logout(); };
+      }
+    }
     if (userRoleBadge) {
       const isStaffUser = isStaff();
       const badgeBg = isStaffUser ? 'rgba(230, 126, 34, 0.25)' : 'rgba(39, 174, 96, 0.25)';
@@ -352,6 +360,7 @@ function updateUserUI() {
         '<i class="fa-solid ' + (isStaffUser ? 'fa-user-shield' : 'fa-user') + '"></i> ' + escapeHtml(state.currentUser.name) + ' (' + roleCapitalized + ')</span>';
     }
   } else {
+    if (dropdown) dropdown.style.display = 'none';
     if (btnText) btnText.innerText = 'Sign In';
     if (userBtn) userBtn.onclick = openAuthModal;
     if (userRoleBadge) {
@@ -359,6 +368,25 @@ function updateUserUI() {
     }
   }
 }
+
+function toggleCustomerDropdown() {
+  const dd = document.getElementById('customer-user-dropdown');
+  if (!dd) return;
+  dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
+}
+
+function closeCustomerDropdown() {
+  const dd = document.getElementById('customer-user-dropdown');
+  if (dd) dd.style.display = 'none';
+}
+
+document.addEventListener('click', function (e) {
+  const dd = document.getElementById('customer-user-dropdown');
+  const wrap = document.querySelector('.user-menu-wrap');
+  if (dd && dd.style.display === 'block' && wrap && !wrap.contains(e.target)) {
+    dd.style.display = 'none';
+  }
+});
 
 // ------------------------------------------------------- role / tab router
 function switchRole(role) {

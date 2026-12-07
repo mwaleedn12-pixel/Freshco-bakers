@@ -50,9 +50,19 @@
           <i class="fa-solid fa-basket-shopping"></i>
           <span class="badge" id="cart-count">0</span>
         </div>
-        <button class="btn-primary" id="user-btn" onclick="openAuthModal()">
-          <i class="fa-regular fa-user"></i> <span id="user-btn-text">Sign In</span>
-        </button>
+        <div class="user-menu-wrap" style="position:relative;">
+          <button class="btn-primary" id="user-btn" onclick="openAuthModal()">
+            <i class="fa-regular fa-user"></i> <span id="user-btn-text">Sign In</span>
+          </button>
+          <div id="customer-user-dropdown" style="display:none; position:absolute; right:0; top:calc(100% + 8px); min-width:190px; background:#fff; border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-lg); padding:6px; z-index:1000;">
+            <button type="button" onclick="closeCustomerDropdown(); openCashierPwModal();" style="width:100%; text-align:left; background:none; border:none; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; color:var(--text-main); display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-key" style="color:var(--primary);"></i> Change Password
+            </button>
+            <button type="button" onclick="closeCustomerDropdown(); logout();" style="width:100%; text-align:left; background:none; border:none; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; color:var(--danger); display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -211,9 +221,46 @@
   </div>
 
   <!-- Website Footer -->
-  <footer class="app-footer" id="app-footer" style="padding:20px 0;">
+  <footer class="app-footer" id="app-footer">
     <div class="footer-container">
-      <div class="footer-bottom" style="border-top:none; padding-top:0; justify-content:center; text-align:center;">
+      <div class="footer-grid" style="grid-template-columns: 1.8fr 1fr 1.5fr;">
+        <div class="footer-col brand-col">
+          <div class="brand-logo footer-logo">
+            <div class="brand-icon"><i class="fa-solid fa-wheat-awn"></i></div>
+            <div class="brand-text">
+              <span class="brand-title">Freshco Bakers</span>
+              <span class="brand-tagline">Pure Artisanal Indulgence</span>
+            </div>
+          </div>
+          <p class="footer-desc">Purveyors of artisanal sourdoughs, delicate French viennoiserie, and bespoke celebration cakes—crafted daily with pure European butter and timeless pastry mastery.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul class="footer-links">
+            <li><a href="javascript:void(0)" onclick="switchTab('catalog')">Menu</a></li>
+            <li><a href="javascript:void(0)" onclick="switchTab('cake')">Cake Studio</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Visit &amp; Contact</h4>
+          <div class="footer-info-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <div><a href="https://maps.app.goo.gl/MrP62u3PjceaH71x5" target="_blank" rel="noopener noreferrer" style="color:#C2B6AE; text-decoration:none;">H324+QHM, Adiyala Rd, Ali Town Rawalpindi, Pakistan</a></div>
+          </div>
+          <div class="footer-info-item">
+            <i class="fa-solid fa-clock"></i>
+            <div>Bakery Timing: 6:30 AM to 12:30 AM Daily</div>
+          </div>
+          <div class="footer-info-item">
+            <i class="fa-solid fa-phone"></i>
+            <div><a href="tel:+923218521946" style="color:#C2B6AE; text-decoration:none;">+923218521946</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
         <div>© 2026 Freshco Bakers (Pvt) Ltd. All rights reserved. Baked fresh every single morning.</div>
       </div>
     </div>
