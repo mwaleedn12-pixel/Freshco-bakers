@@ -1,3 +1,4 @@
+const dns = require('dns');
 const mongoose = require('mongoose');
 const env = require('./env');
 
@@ -15,6 +16,10 @@ async function connectDB(uriOverride = null) {
     memoryServer = await MongoMemoryServer.create();
     uri = memoryServer.getUri();
     console.log(`[DB] Started in-memory MongoDB at ${uri}`);
+  }
+
+  if (uri.startsWith('mongodb+srv://')) {
+    dns.setServers(['8.8.8.8', '1.1.1.1']);
   }
 
   mongoose.set('strictQuery', true);
