@@ -1,0 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #8B4513;
+  --primary-hover: #6F360E;
+  --accent: #E67E22;
+  --accent-light: #F39C12;
+  --bg-dark: #120C07;
+  --card-dark: #1E1610;
+  --text-main: #2C1810;
+  --text-muted: #7F8C8D;
+  --bg-light: #FAF5EF;
+  --surface: #FFFFFF;
+  --border: #E8DCCF;
+  --success: #27AE60;
+  --warning: #F1C40F;
+  --danger: #E74C3C;
+  --info: #2980B9;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --shadow-sm: 0 4px 12px rgba(44, 24, 16, 0.06);
+  --shadow-md: 0 10px 25px rgba(44, 24, 16, 0.1);
+  --shadow-lg: 0 20px 40px rgba(44, 24, 16, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--bg-light);
+  color: var(--text-main);
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6, .brand-title {
+  font-family: 'Outfit', sans-serif;
+}
+
+.tilt-card {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  transition: transform 0.15s ease-out, box-shadow 0.2s ease-out;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.btn-secondary {
+  background: var(--bg-light);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-secondary:hover {
+  border-color: var(--primary);
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  background: #fff;
+  color: var(--text-main);
+  outline: none;
+}
+.form-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.1);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.status-PENDING, .status-pending { background: rgba(241, 196, 15, 0.18); color: #9A7D0A; }
+.status-CONFIRMED, .status-quoted { background: rgba(41, 128, 185, 0.16); color: #1F618D; }
+.status-PREPARING, .status-in_progress { background: rgba(230, 126, 34, 0.18); color: #A04000; }
+.status-READY, .status-DELIVERED, .status-PICKED_UP, .status-accepted, .status-done, .status-active, .status-PAID {
+  background: rgba(39, 174, 96, 0.16);
+  color: #1E8449;
+}
+.status-OUT_FOR_DELIVERY { background: rgba(142, 68, 173, 0.16); color: #6C3483; }
+.status-CANCELLED, .status-RETURNED, .status-REFUNDED, .status-cancelled, .status-rejected, .status-archived {
+  background: rgba(231, 76, 60, 0.15);
+  color: #B03A2E;
+}
+
+.kanban-scroll-list {
+  max-height: 540px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.kanban-scroll-list::-webkit-scrollbar {
+  width: 6px;
+}
+.kanban-scroll-list::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+.thermal-receipt {
+  width: 320px;
+  margin: 0 auto;
+  background: #FFFDF9;
+  border: 1px dashed #A0A0A0;
+  padding: 24px;
+  font-family: 'Courier New', Courier, monospace;
+  color: #111;
+  font-size: 13px;
+}
+.thermal-line {
+  border-top: 1px dashed #999;
+  margin: 10px 0;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #receipt-modal, #receipt-modal * {
+    visibility: visible !important;
+  }
+  #receipt-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    background: #fff !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+  }
+  #receipt-modal .no-print {
+    display: none !important;
+  }
+  #thermal-receipt-content {
+    width: 300px !important;
+    border: none !important;
+  }
+}

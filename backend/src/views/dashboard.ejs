@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= appName %> — Backend Control Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: rgba(245, 158, 11, 0.18);
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #b45309, #f59e0b); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge-live { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-env { background: rgba(245, 158, 11, 0.15); color: var(--amber-light); border: 1px solid var(--border); }
+    .btn { cursor: pointer; border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; text-decoration: none; }
+    .btn-amber { background: var(--amber); color: #090d16; }
+    .btn-amber:hover { background: var(--amber-light); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--amber); }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .metric-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-val { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--amber-light); }
+    .metric-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .main-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 20px; }
+    @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .chip { cursor: pointer; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
+    .chip:hover { border-color: var(--amber); color: var(--amber-light); }
+    .input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-family: 'JetBrains Mono', monospace; }
+    .row { display: flex; gap: 10px; margin-bottom: 10px; }
+    pre.resp { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 12px; max-height: 320px; overflow: auto; color: #a7f3d0; margin-top: 12px; }
+    .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
+    .mod-card { cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; transition: 0.15s; }
+    .mod-card:hover { border-color: var(--amber); transform: translateY(-2px); }
+    .diag-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+    .cred-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--surface-2); border-radius: 8px; margin-top: 8px; font-size: 12px; }
+    .toast { position: fixed; top: 20px; right: 20px; background: var(--amber); color: #090d16; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; z-index: 999; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">🥐</div>
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h1 style="font-size:20px; font-weight:800;"><%= appName %> — Control Hub</h1>
+            <span class="badge badge-live">● LIVE ENGINE</span>
+            <span class="badge badge-env"><%= env %></span>
+          </div>
+          <p style="font-size:12px; color:var(--muted);">Node.js + Express.js + EJS + MongoDB (Mongoose) · v<%= version %></p>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-amber" onclick="seedDemoData()">🌱 Seed Demo Data</button>
+        <a class="btn btn-ghost" href="<%= apiPrefix %>/docs">📖 API Reference</a>
+        <a class="btn btn-ghost" href="/" target="_blank">🛍️ Storefront</a>
+      </div>
+    </header>
+
+    <section class="metrics">
+      <div class="card">
+        <div class="metric-label">Backend Architecture</div>
+        <div class="metric-val">Express + EJS</div>
+        <div class="metric-sub">MongoDB via Mongoose</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Catalog &amp; Inventory</div>
+        <div class="metric-val" id="statProducts">—</div>
+        <div class="metric-sub" id="statCategories">Loading categories...</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Orders &amp; POS Engine</div>
+        <div class="metric-val" id="statOrders">—</div>
+        <div class="metric-sub">Website + POS + Custom Cakes</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Security &amp; Rate Limit</div>
+        <div class="metric-val"><%= rateLimit %> req/min</div>
+        <div class="metric-sub">JWT Bearer + Helmet + CORS</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card">
+          <h2 style="font-size:16px; font-weight:800;">⚡ Interactive API Test Console</h2>
+          <div class="chip-row">
+            <button class="chip" onclick="loadPreset('GET','<%= apiPrefix %>/health')">Health Check</button>
+            <button class="chip" onclick="loadPreset('GET','<%= apiPrefix %>/system/stats')">System Stats</button>
+            <button class="chip" onclick="loadPreset('GET','<%= apiPrefix %>/categories')">All Categories</button>
+            <button class="chip" onclick="loadPreset('GET','<%= apiPrefix %>/products')">Products List</button>
+            <button class="chip" onclick="loadPreset('GET','<%= apiPrefix %>/branches')">Bakery Branches</button>
+            <button class="chip" onclick="loadPreset('GET','<%= apiPrefix %>/settings')">Store Settings</button>
+            <button class="chip" onclick="loadPreset('POST','<%= apiPrefix %>/auth/login', JSON.stringify({email:'admin@freshco.com',password:'password123'},null,2))">Login (Admin)</button>
+          </div>
+          <div class="row">
+            <select id="reqMethod" style="width:120px;" onchange="updateCurl()">
+              <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
+            </select>
+            <input id="reqEndpoint" class="input" value="<%= apiPrefix %>/products" oninput="updateCurl()" />
+            <button class="btn btn-amber" onclick="runConsoleRequest()">Send</button>
+          </div>
+          <div class="row">
+            <input id="authToken" class="input" placeholder="Bearer JWT Token (optional)" oninput="updateCurl()" />
+            <button class="btn btn-ghost" style="white-space:nowrap;" onclick="autoLoginAdmin()">🔑 Get Admin Token</button>
+          </div>
+          <textarea id="reqBody" rows="3" placeholder='JSON request body (for POST/PUT/PATCH)' oninput="updateCurl()"></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:12px; color:var(--muted);">
+            <span id="respMeta">Ready</span>
+            <button class="btn btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="copyResp()">Copy JSON</button>
+          </div>
+          <pre id="respBox" class="resp">{ "hint": "Click Send or choose a preset above" }</pre>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h2 style="font-size:16px; font-weight:800;">🧩 API Modules Directory</h2>
+            <input id="modSearch" class="input" style="width:220px;" placeholder="Filter modules..." oninput="filterModules()" />
+          </div>
+          <div class="mod-grid" id="modGrid"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 style="font-size:16px; font-weight:800;">🩺 System Diagnostics</h2>
+            <button class="btn btn-ghost" style="padding:5px 10px; font-size:12px;" onclick="refreshStats()">Refresh</button>
+          </div>
+          <div class="diag-item"><span>MongoDB Status</span><strong id="diagDb" style="color:var(--green);">checking...</strong></div>
+          <div class="diag-item"><span>Environment</span><strong><%= env %></strong></div>
+          <div class="diag-item"><span>API Base URL</span><code><%= apiPrefix %></code></div>
+          <div class="diag-item"><span>Rate Limiter</span><strong><%= rateLimit %> req/min</strong></div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:16px; font-weight:800; margin-bottom:4px;">🔐 Demo Credentials</h2>
+          <p style="font-size:12px; color:var(--muted);">All demo accounts use password: <code>password123</code></p>
+          <div class="cred-row"><span>Owner</span><code>owner@freshco.com</code></div>
+          <div class="cred-row"><span>Admin</span><code>admin@freshco.com</code></div>
+          <div class="cred-row"><span>Manager</span><code>manager@freshco.com</code></div>
+          <div class="cred-row"><span>Cashier (POS)</span><code>cashier@freshco.com</code></div>
+          <div class="cred-row"><span>Customer</span><code>sara@gmail.com</code></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h2 style="font-size:16px; font-weight:800;">📋 Quick cURL</h2>
+            <button class="btn btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="copyCurl()">Copy</button>
+          </div>
+          <pre id="curlBox" class="resp" style="margin-top:0;"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_PREFIX = '<%= apiPrefix %>';
+    const modules = [
+      { name: 'Auth', method: 'POST', path: `${API_PREFIX}/auth/login`, desc: 'JWT login & /me' },
+      { name: 'Categories', method: 'GET', path: `${API_PREFIX}/categories`, desc: 'Bakery categories' },
+      { name: 'Products', method: 'GET', path: `${API_PREFIX}/products`, desc: 'Catalog & ratings' },
+      { name: 'Orders', method: 'GET', path: `${API_PREFIX}/orders/admin/list`, desc: 'Omnichannel orders' },
+      { name: 'Custom Cakes', method: 'GET', path: `${API_PREFIX}/custom-cakes/admin/list`, desc: 'Tiered cake quotes' },
+      { name: 'Multi-Branch', method: 'GET', path: `${API_PREFIX}/branches`, desc: 'Lahore outlets' },
+      { name: 'Inventory', method: 'GET', path: `${API_PREFIX}/inventory`, desc: 'Stock & alerts' },
+      { name: 'POS', method: 'GET', path: `${API_PREFIX}/pos/branches`, desc: 'Counter register' },
+      { name: 'Payments', method: 'GET', path: `${API_PREFIX}/payments/receipt/1`, desc: 'Thermal receipts' },
+      { name: 'Coupons', method: 'GET', path: `${API_PREFIX}/coupons`, desc: 'Promo codes' },
+      { name: 'Reviews', method: 'GET', path: `${API_PREFIX}/reviews/product/1`, desc: 'Customer ratings' },
+      { name: 'Analytics', method: 'GET', path: `${API_PREFIX}/analytics/dashboard`, desc: 'KPI & revenue' },
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => (t.style.display = 'none'), 3000);
+    }
+
+    function renderModules(list) {
+      document.getElementById('modGrid').innerHTML = list.map((m) => `
+        <div class="mod-card" onclick="loadPreset('${m.method}','${m.path}'); runConsoleRequest();">
+          <div style="font-weight:700; font-size:13px;">${m.name}</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${m.desc}</div>
+          <code style="font-size:10px; color:var(--amber-light);">${m.method} ${m.path}</code>
+        </div>
+      `).join('');
+    }
+
+    function filterModules() {
+      const q = document.getElementById('modSearch').value.toLowerCase();
+      renderModules(modules.filter((m) => m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q)));
+    }
+
+    function loadPreset(method, path, body = '') {
+      document.getElementById('reqMethod').value = method;
+      document.getElementById('reqEndpoint').value = path;
+      document.getElementById('reqBody').value = body;
+      updateCurl();
+    }
+
+    async function refreshStats() {
+      try {
+        const res = await fetch(`${API_PREFIX}/system/stats`);
+        const d = await res.json();
+        document.getElementById('statProducts').textContent = `${d.products} Products`;
+        document.getElementById('statCategories').textContent = `${d.categories} Categories · ${d.branches} Branches`;
+        document.getElementById('statOrders').textContent = `${d.orders} Orders`;
+        document.getElementById('diagDb').textContent = d.database;
+      } catch (e) {
+        document.getElementById('diagDb').textContent = 'error';
+      }
+    }
+
+    async function seedDemoData() {
+      const res = await fetch(`${API_PREFIX}/system/seed`, { method: 'POST' });
+      const d = await res.json();
+      showToast(d.message || 'Seeded!');
+      refreshStats();
+    }
+
+    async function autoLoginAdmin() {
+      const res = await fetch(`${API_PREFIX}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'admin@freshco.com', password: 'password123' }),
+      });
+      const d = await res.json();
+      if (d.access_token) {
+        document.getElementById('authToken').value = d.access_token;
+        updateCurl();
+        showToast('Admin JWT loaded!');
+      }
+    }
+
+    async function runConsoleRequest() {
+      const method = document.getElementById('reqMethod').value;
+      const endpoint = document.getElementById('reqEndpoint').value.trim();
+      const token = document.getElementById('authToken').value.trim();
+      const bodyRaw = document.getElementById('reqBody').value.trim();
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const t0 = performance.now();
+      try {
+        const res = await fetch(endpoint, {
+          method,
+          headers,
+          body: ['POST', 'PUT', 'PATCH'].includes(method) && bodyRaw ? bodyRaw : undefined,
+        });
+        const ms = Math.round(performance.now() - t0);
+        const text = await res.text();
+        let formatted = text;
+        try { formatted = JSON.stringify(JSON.parse(text), null, 2); } catch (_) {}
+        document.getElementById('respMeta').textContent = `HTTP ${res.status} · ${ms}ms`;
+        document.getElementById('respBox').textContent = formatted;
+      } catch (e) {
+        document.getElementById('respMeta').textContent = 'Network error';
+        document.getElementById('respBox').textContent = e.message;
+      }
+    }
+
+    function updateCurl() {
+      const method = document.getElementById('reqMethod').value;
+      const endpoint = document.getElementById('reqEndpoint').value.trim();
+      const token = document.getElementById('authToken').value.trim();
+      const bodyRaw = document.getElementById('reqBody').value.trim();
+      let cmd = `curl -X ${method} "${window.location.origin}${endpoint}"`;
+      if (token) cmd += ` \\\n  -H "Authorization: Bearer ${token}"`;
+      if (['POST', 'PUT', 'PATCH'].includes(method) && bodyRaw) {
+        cmd += ` \\\n  -H "Content-Type: application/json" \\\n  -d '${bodyRaw.replace(/\n/g, ' ')}'`;
+      }
+      document.getElementById('curlBox').textContent = cmd;
+    }
+
+    function copyResp() {
+      navigator.clipboard.writeText(document.getElementById('respBox').textContent);
+      showToast('Response copied!');
+    }
+    function copyCurl() {
+      navigator.clipboard.writeText(document.getElementById('curlBox').textContent);
+      showToast('cURL copied!');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderModules(modules);
+      refreshStats();
+      updateCurl();
+    });
+  </script>
+</body>
+</html>

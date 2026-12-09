@@ -1,9 +1,18 @@
 {
+  "name": "freshco-bakers-webtech",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Freshco Bakers — Digital Management Platform (Node.js, Express, EJS, React, Tailwind CSS, MongoDB)",
   "scripts": {
-    "build": "neon config plan"
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "npx concurrently -n API,WEB -c yellow,cyan \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start",
+    "test": "npm --prefix backend test"
   },
-  "dependencies": {
-    "@neon/config": "^1.9.5",
-    "@neon/env": "^1.6.6"
+  "devDependencies": {
+    "concurrently": "^9.1.2"
   }
 }

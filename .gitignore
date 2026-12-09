@@ -1,33 +1,27 @@
-# --- Backend (Python/FastAPI) ---
-backend/.env
-backend/__pycache__/
-backend/**/__pycache__/
-backend/.pytest_cache/
-backend/*.egg-info/
-backend/venv/
-backend/.venv/
-*.pyc
-
-# --- Frontend (Flutter) ---
-frontend/.dart_tool/
-frontend/.flutter-plugins
-frontend/.flutter-plugins-dependencies
-frontend/.packages
-frontend/build/
-frontend/pubspec.lock
-
-# --- General ---
-.DS_Store
-*.log
-.idea/
-.vscode/
-
-# --- Deployment ---
-nginx/certs/*.pem
-nginx/certs/*.key
-
-# --- Neon & Tooling ---
-.neon
+# Node & dependencies
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
 .env.local
-.widget_preview/
+.env.*.local
+backend/.env
+frontend/.env
+
+# Build outputs
+frontend/dist/
+build/
+
+# Uploads & logs
+backend/uploads/*
+!backend/uploads/.gitkeep
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
