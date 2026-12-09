@@ -7,7 +7,7 @@ const COLUMNS = [
   { key: 'CONFIRMED', label: 'Confirmed', next: 'PREPARING', nextLabel: 'Start Baking' },
   { key: 'PREPARING', label: 'Preparing', next: 'READY', nextLabel: 'Mark Ready' },
   { key: 'READY', label: 'Ready', next: 'OUT_FOR_DELIVERY', nextLabel: 'Dispatch' },
-  { key: 'OUT_FOR_DELIVERY', label: 'END (Out For Delivery)', next: 'DELIVERED', nextLabel: 'Complete' },
+  { key: 'OUT_FOR_DELIVERY', label: 'END', next: 'DELIVERED', nextLabel: 'Complete' },
   { key: 'DONE', label: 'DELIVERED / PICKED UP', next: null, nextLabel: null },
 ];
 

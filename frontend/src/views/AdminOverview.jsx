@@ -20,7 +20,6 @@ export default function AdminOverview() {
     { label: 'Total Gross Revenue', value: money(data.revenue), icon: 'fa-coins', color: 'text-[#27AE60]' },
     { label: 'Total Orders', value: data.total_orders, icon: 'fa-receipt', color: 'text-[#8B4513]' },
     { label: 'Pending Kitchen Orders', value: data.pending_orders, icon: 'fa-fire-burner', color: 'text-[#E67E22]' },
-    { label: 'Low Stock Alerts', value: data.low_stock_count, icon: 'fa-triangle-exclamation', color: 'text-[#E74C3C]' },
   ];
 
   return (
@@ -30,7 +29,7 @@ export default function AdminOverview() {
         <p className="text-sm text-[#7F8C8D]">Live omnichannel performance across Website &amp; POS</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         {stats.map((s) => (
           <div key={s.label} className="bg-white rounded-2xl border border-[#E8DCCF] p-5 shadow-sm">
             <div className="flex justify-between items-center mb-2">

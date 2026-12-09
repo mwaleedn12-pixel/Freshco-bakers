@@ -74,7 +74,7 @@ router.post(
       const p = prodMap[Number(item.product_id)];
       if (!p) throw new ApiError(404, `Product ${item.product_id} not found`);
       const qty = Math.max(1, Number(item.quantity || 1));
-      const unitPrice = p.sale_price ?? p.price;
+      const unitPrice = p.price;
       const itemDisc = Number(item.discount || 0);
       const lineTotal = Number(Math.max(0, unitPrice * qty - itemDisc).toFixed(2));
       subtotal += unitPrice * qty;
@@ -105,14 +105,14 @@ router.post(
       });
     }
 
-    const taxSetting = await Setting.findOne({ key: 'tax.rate_percent' });
-    const taxRate = Number(taxSetting?.value?.amount ?? taxSetting?.value ?? 5);
     const taxable = Math.max(0, subtotal - discount_total);
-    const tax_total = Number(((taxable * taxRate) / 100).toFixed(2));
-    const total = Number((taxable + tax_total).toFixed(2));
+    const tax_total = 0;
+    const total = Number(taxable.toFixed(2));
 
-    const seq = await getNextId('pos_order_seq');
-    const order_number = `POS-2026-${9100 + seq}`;
+    let order_number = String(Math.floor(1000000000 + Math.random() * 9000000000));
+    while (await Order.findOne({ order_number })) {
+      order_number = String(Math.floor(1000000000 + Math.random() * 9000000000));
+    }
 
     const order = await Order.create({
       order_number,

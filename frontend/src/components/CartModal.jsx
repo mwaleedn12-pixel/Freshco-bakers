@@ -12,16 +12,17 @@ export default function CartModal() {
     currentUser,
     token,
     settings,
+    refreshSettings,
     request,
     showToast,
     setOrderConfirmData,
+    switchTab,
   } = useApp();
 
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [orderType, setOrderType] = useState('DELIVERY');
-  const [deliveryAddress, setDeliveryAddress] = useState(() => localStorage.getItem('freshco_saved_address') || '');
-  const [pickupBranch, setPickupBranch] = useState('Gulberg Main Bakery');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('COD');
   const [promoCode, setPromoCode] = useState('');
@@ -29,11 +30,34 @@ export default function CartModal() {
   const [placing, setPlacing] = useState(false);
 
   useEffect(() => {
-    if (currentUser) {
-      setCustomerName((prev) => prev || currentUser.name || '');
-      setCustomerPhone((prev) => prev || currentUser.phone || '');
+    if (!cartModalOpen) return;
+    refreshSettings();
+
+    if (!currentUser) {
+      setCustomerName('');
+      setCustomerPhone('');
+      setDeliveryAddress('');
+      setNotes('');
+      setPromoCode('');
+      setReceiptFile(null);
+      return;
     }
-  }, [currentUser]);
+
+    setCustomerName(currentUser.name || '');
+    setNotes('');
+    setPromoCode('');
+    setReceiptFile(null);
+
+    request('/orders?limit=1')
+      .then((res) => {
+        const lastOrder = res?.items?.[0];
+        if (lastOrder) {
+          if (lastOrder.customer_phone) setCustomerPhone(lastOrder.customer_phone);
+          if (lastOrder.delivery_address) setDeliveryAddress(lastOrder.delivery_address);
+        }
+      })
+      .catch(() => {});
+  }, [cartModalOpen, currentUser, refreshSettings, request]);
 
   useEffect(() => {
     setPaymentMethod(orderType === 'DELIVERY' ? 'COD' : 'CASH');
@@ -49,22 +73,28 @@ export default function CartModal() {
   const upperPromo = promoCode.trim().toUpperCase();
   const discountRate = upperPromo === 'FRESHCO20' ? 0.2 : upperPromo === 'WELCOME10' || upperPromo === 'FRESH10' ? 0.1 : 0;
   const discount = Number((subtotal * discountRate).toFixed(2));
-  const tax = Number((((subtotal - discount) * 5) / 100).toFixed(2));
-  const total = Number((subtotal - discount + deliveryFee + tax).toFixed(2));
+  const total = Number((subtotal - discount + deliveryFee).toFixed(2));
 
   const handleCheckout = async (e) => {
     e.preventDefault();
     if (cart.length === 0) return showToast('Your cart is empty.', 'error');
+    if (!/^03\d{9}$/.test(customerPhone.trim())) {
+      return showToast('WhatsApp / Phone must be in format 03XXXXXXXXX (11 digits).', 'error');
+    }
     if (orderType === 'DELIVERY' && !deliveryAddress.trim()) {
       return showToast('Please enter a delivery address.', 'error');
+    }
+    if (paymentMethod === 'ONLINE' && !receiptFile) {
+      return showToast('Please upload your payment receipt for Online Transfer.', 'error');
     }
 
     setPlacing(true);
     try {
       let order;
+      const pickupLocation = 'H324+QHM, Adiyala Rd, Ali Town Rawalpindi';
       const finalNotes =
         orderType === 'PICKUP'
-          ? `Pickup at: ${pickupBranch}${notes ? ' | ' + notes : ''}`
+          ? `Pickup at: ${pickupLocation}${notes ? ' | ' + notes : ''}`
           : notes;
 
       if (currentUser) {
@@ -144,9 +174,19 @@ export default function CartModal() {
         </div>
 
         {cart.length === 0 ? (
-          <div className="text-center py-12 text-[#7F8C8D]">
-            <i className="fa-solid fa-basket-shopping text-4xl mb-3 opacity-40" />
+          <div className="text-center py-12 text-[#7F8C8D] space-y-4">
+            <i className="fa-solid fa-basket-shopping text-4xl opacity-40 block" />
             <p className="font-semibold">Your bakery basket is empty.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setCartModalOpen(false);
+                switchTab('catalog');
+              }}
+              className="btn-primary"
+            >
+              <i className="fa-solid fa-cookie-bite" /> Browse Menu
+            </button>
           </div>
         ) : (
           <form onSubmit={handleCheckout} className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -155,11 +195,27 @@ export default function CartModal() {
               <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#8B4513]">Contact &amp; Delivery</h3>
               <div>
                 <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Full Name</label>
-                <input className="form-control" required value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Sara Ahmed" />
+                <input
+                  className={`form-control ${currentUser ? 'bg-[#FAF5EF] cursor-not-allowed' : ''}`}
+                  required
+                  readOnly={!!currentUser}
+                  value={customerName}
+                  onChange={(e) => {
+                    if (!currentUser) setCustomerName(e.target.value);
+                  }}
+                />
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#7F8C8D] mb-1">WhatsApp / Phone</label>
-                <input className="form-control" required value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="03001234567" />
+                <input
+                  className="form-control"
+                  required
+                  maxLength={11}
+                  pattern="03[0-9]{9}"
+                  title="Format: 03XXXXXXXXX"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value.replace(/\D/g, '').slice(0, 11))}
+                />
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Order Type</label>
@@ -171,20 +227,21 @@ export default function CartModal() {
               {orderType === 'DELIVERY' ? (
                 <div>
                   <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Delivery Address</label>
-                  <input className="form-control" required value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder="House 42, Gulberg II, Lahore" />
+                  <input className="form-control" required value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} />
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Pickup Branch</label>
-                  <select className="form-control" value={pickupBranch} onChange={(e) => setPickupBranch(e.target.value)}>
-                    <option value="Gulberg Main Bakery">Gulberg Main Bakery</option>
-                    <option value="DHA Phase 5 Outlet">DHA Phase 5 Outlet</option>
-                  </select>
+                  <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Pickup Location</label>
+                  <input
+                    className="form-control bg-[#FAF5EF] cursor-not-allowed"
+                    readOnly
+                    value="H324+QHM, Adiyala Rd, Ali Town Rawalpindi"
+                  />
                 </div>
               )}
               <div>
                 <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Special Instructions</label>
-                <input className="form-control" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ring bell / gift note..." />
+                <input className="form-control" value={notes} onChange={(e) => setNotes(e.target.value)} />
               </div>
             </div>
 
@@ -227,14 +284,14 @@ export default function CartModal() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Promo Code</label>
-                  <input className="form-control uppercase" value={promoCode} onChange={(e) => setPromoCode(e.target.value)} placeholder="WELCOME10" />
+                  <input className="form-control uppercase" value={promoCode} onChange={(e) => setPromoCode(e.target.value)} />
                 </div>
               </div>
 
               {paymentMethod === 'ONLINE' && (
                 <div>
-                  <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Upload Payment Receipt (.jpg, .png, .pdf)</label>
-                  <input type="file" accept=".jpg,.jpeg,.png,.pdf" className="form-control text-xs" onChange={(e) => setReceiptFile(e.target.files?.[0] || null)} />
+                  <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Upload Payment Receipt (.jpg, .png, .pdf) *</label>
+                  <input type="file" required accept=".jpg,.jpeg,.png,.pdf" className="form-control text-xs" onChange={(e) => setReceiptFile(e.target.files?.[0] || null)} />
                 </div>
               )}
 
@@ -242,7 +299,6 @@ export default function CartModal() {
                 <div className="flex justify-between"><span>Subtotal</span><span>{money(subtotal)}</span></div>
                 {discount > 0 && <div className="flex justify-between text-[#27AE60] font-semibold"><span>Discount ({upperPromo})</span><span>-{money(discount)}</span></div>}
                 <div className="flex justify-between"><span>Delivery Fee</span><span>{deliveryFee === 0 ? 'FREE' : money(deliveryFee)}</span></div>
-                <div className="flex justify-between"><span>Tax (5%)</span><span>{money(tax)}</span></div>
                 <div className="flex justify-between font-extrabold text-base pt-2 border-t border-[#E8DCCF]">
                   <span>Total</span><span className="text-[#8B4513]">{money(total)}</span>
                 </div>

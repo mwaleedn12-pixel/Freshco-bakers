@@ -19,7 +19,7 @@ export default function ReceiptModal() {
 
         <div id="thermal-receipt-content" className="thermal-receipt">
           <div className="text-center font-bold text-base">FRESHCO BAKERS</div>
-          <div className="text-center text-xs">Gulberg Main · Lahore</div>
+          <div className="text-center text-xs">H324+QHM, Adiyala Rd, Ali Town Rawalpindi</div>
           <div className="thermal-line" />
           <div className="text-xs space-y-0.5">
             <div>Order: <strong>{receiptOrder.order_number}</strong></div>
@@ -38,9 +38,6 @@ export default function ReceiptModal() {
           <div className="thermal-line" />
           <div className="space-y-1 text-xs">
             <div className="flex justify-between"><span>Subtotal</span><span>{money(receiptOrder.subtotal)}</span></div>
-            {Number(receiptOrder.tax_total) > 0 && (
-              <div className="flex justify-between"><span>Tax</span><span>{money(receiptOrder.tax_total)}</span></div>
-            )}
             <div className="flex justify-between font-bold text-sm pt-1">
               <span>TOTAL</span><span>{money(receiptOrder.total)}</span>
             </div>

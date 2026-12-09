@@ -65,10 +65,13 @@ async function getDeliveryFee(orderType, subtotal) {
   return subtotal >= freeAbove ? 0 : flatFee;
 }
 
-async function getTaxAmount(taxableAmount) {
-  const taxSetting = await Setting.findOne({ key: 'tax.rate_percent' });
-  const rate = Number(taxSetting?.value?.amount ?? taxSetting?.value ?? 5);
-  return Number(((taxableAmount * rate) / 100).toFixed(2));
+async function generateOrderNumber() {
+  for (let i = 0; i < 10; i++) {
+    const num = String(Math.floor(1000000000 + Math.random() * 9000000000));
+    const exists = await Order.findOne({ order_number: num });
+    if (!exists) return num;
+  }
+  return String(Date.now()).slice(-10);
 }
 
 async function applyCoupon(couponCode, subtotal, customerId = null) {
@@ -155,7 +158,7 @@ router.post(
       if (!p || !p.is_available || p.status !== 'active') {
         throw new ApiError(400, `Product ${p ? p.name : ci.product_id} is unavailable`);
       }
-      const unitPrice = p.sale_price ?? p.price;
+      const unitPrice = p.price;
       const lineTotal = Number((unitPrice * ci.quantity).toFixed(2));
       subtotal += lineTotal;
       orderItems.push({
@@ -171,8 +174,8 @@ router.post(
 
     const { discount: discount_total, coupon } = await applyCoupon(coupon_code, subtotal, req.user.id);
     const delivery_fee = await getDeliveryFee(order_type, subtotal);
-    const tax_total = await getTaxAmount(Math.max(0, subtotal - discount_total));
-    const total = Number((subtotal - discount_total + delivery_fee + tax_total).toFixed(2));
+    const tax_total = 0;
+    const total = Number((subtotal - discount_total + delivery_fee).toFixed(2));
 
     let delivery_address = null;
     if (address_id) {
@@ -181,8 +184,7 @@ router.post(
     }
 
     const defaultBranch = branch_id ? Number(branch_id) : (await Branch.findOne({ code: 'MAIN' }))?.id || 1;
-    const orderSeq = await getNextId('order_number_seq');
-    const order_number = `FB-2026-${1000 + orderSeq}`;
+    const order_number = await generateOrderNumber();
 
     const order = await Order.create({
       order_number,
@@ -263,7 +265,7 @@ router.post(
         throw new ApiError(400, `Product ${item.product_id} is unavailable`);
       }
       const qty = Math.max(1, Number(item.quantity || 1));
-      const unitPrice = p.sale_price ?? p.price;
+      const unitPrice = p.price;
       const lineTotal = Number((unitPrice * qty).toFixed(2));
       subtotal += lineTotal;
       orderItems.push({
@@ -279,12 +281,11 @@ router.post(
 
     const { discount: discount_total, coupon } = await applyCoupon(coupon_code, subtotal, null);
     const delivery_fee = await getDeliveryFee(order_type, subtotal);
-    const tax_total = await getTaxAmount(Math.max(0, subtotal - discount_total));
-    const total = Number((subtotal - discount_total + delivery_fee + tax_total).toFixed(2));
+    const tax_total = 0;
+    const total = Number((subtotal - discount_total + delivery_fee).toFixed(2));
 
     const defaultBranch = branch_id ? Number(branch_id) : (await Branch.findOne({ code: 'MAIN' }))?.id || 1;
-    const orderSeq = await getNextId('order_number_seq');
-    const order_number = `FB-2026-${1000 + orderSeq}`;
+    const order_number = await generateOrderNumber();
 
     const order = await Order.create({
       order_number,
@@ -413,6 +414,9 @@ router.patch(
     order.status = status;
     order.status_history.push({ status, changed_by: req.user.id, note });
 
+    if (status === 'CONFIRMED' && order.payment_method === 'ONLINE') {
+      order.payment_status = 'PAID';
+    }
     if (['DELIVERED', 'PICKED_UP'].includes(status) && !['DELIVERED', 'PICKED_UP'].includes(prevStatus)) {
       await deductStockForOrder(order, req.user.id);
       if (order.payment_status === 'UNPAID') order.payment_status = 'PAID';

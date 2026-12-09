@@ -122,30 +122,6 @@ export default function AuthModal() {
             {mode === 'login' ? 'Register Now' : 'Sign In'}
           </button>
         </div>
-
-        <div className="mt-4 bg-[#FAF5EF] rounded-xl p-3 text-xs text-[#7F8C8D]">
-          <div className="font-bold text-[#2C1810] mb-1.5">Quick Demo Accounts (password: password123)</div>
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { label: 'Customer', email: 'sara@gmail.com' },
-              { label: 'Admin', email: 'admin@freshco.com' },
-              { label: 'Cashier', email: 'cashier@freshco.com' },
-            ].map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                onClick={() => {
-                  setMode('login');
-                  setEmail(acc.email);
-                  setPassword('password123');
-                }}
-                className="px-2.5 py-1 rounded-lg bg-white border border-[#E8DCCF] text-[#8B4513] font-semibold cursor-pointer hover:border-[#8B4513]"
-              >
-                {acc.label}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

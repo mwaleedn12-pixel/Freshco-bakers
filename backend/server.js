@@ -12,6 +12,8 @@ async function start() {
     if ((await User.countDocuments()) === 0) {
       console.log('[Seed] Empty database detected — seeding initial demo data...');
       await seedDemoData();
+    } else {
+      await User.updateOne({ email: 'cashier@freshco.com', name: 'Ali Cashier' }, { $set: { name: 'Cashier' } });
     }
 
     const app = createApp();

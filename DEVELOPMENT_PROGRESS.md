@@ -51,3 +51,20 @@
 - Verified **52/52** React + Tailwind modules building cleanly (`npm --prefix frontend run build`).
 - Updated `README.md` with full local and remote partner setup instructions.
 - Next: Commit and push all changes exclusively to the `webtech` branch.
+
+### [2026-12-10] Phase 6: Refinement & Feature Adjustments
+- **Backend:** Updated `seedService.js` (Cashier name `'Cashier'`, single branch `'H324+QHM, Adiyala Rd, Ali Town Rawalpindi'`, removed `sale_price` discounts, removed tax), `orders.js` (10-digit unique order numbers, zero tax, fixed `price`, auto `PAID` status when `ONLINE` order is `CONFIRMED`), and `pos.js` (10-digit order numbers, zero tax, fixed `price`).
+- **Customer Frontend:** Updated `ProductCard.jsx`, `ProductDetailsModal.jsx`, `CatalogView.jsx`, `CustomerHome.jsx`, `OrdersView.jsx`, `WishlistModal.jsx`, `CartModal.jsx`, and `Footer.jsx` per all UI, validation, and single-branch requirements.
+- **Admin & POS Frontend:** Updated `AdminOverview.jsx` (removed Low Stock Alerts), `ProductFormModal.jsx` & `AdminProducts.jsx` (removed Category & Sale Price), `PosView.jsx` (removed Tax & Sale Price), `ReceiptModal.jsx` (removed Tax & updated address to `H324+QHM, Adiyala Rd, Ali Town Rawalpindi`), and `AppContext.jsx`.
+- **Verification:** `npm --prefix backend test` passed **6/6** integration tests; `npm --prefix frontend run build` built **52** modules cleanly. Changes kept local (not pushed).
+
+### [2026-12-10] Phase 7: Auth, Cashier Name & Cart Pre-fill Fixes
+- Removed Quick Demo Accounts box from `AuthModal.jsx`.
+- Added automatic DB sync in `backend/server.js` to rename `Ali Cashier` to `Cashier` on startup.
+- Updated `CartModal.jsx` so guest users always start with blank fields, while registered customers auto-fill `WhatsApp/Phone` and `Delivery Address` (editable) from their previous order.
+- Updated `AppContext.jsx` to refresh catalog data when switching to `home` or `catalog` tabs.
+
+### [2026-12-10] Phase 8: Hero Badge, Kanban END Label & Pickup Statuses
+- Removed `in Lahore` from the hero badge in `CustomerHome.jsx`.
+- Renamed `END (Out For Delivery)` to `END` in `AdminKanban.jsx`.
+- Updated `OrdersView.jsx` so `PICKUP` orders display `READY FOR PICKUP` (when `OUT_FOR_DELIVERY`) and `PICKED UP` (when `DELIVERED`/`PICKED_UP`).

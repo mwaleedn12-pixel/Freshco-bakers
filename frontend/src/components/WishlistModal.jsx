@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext';
 import { money } from '../api/client';
 
 export default function WishlistModal() {
-  const { wishlistModalOpen, setWishlistModalOpen, wishlistItems, toggleWishlist, addToCart, products } = useApp();
+  const { wishlistModalOpen, setWishlistModalOpen, wishlistItems, toggleWishlist, addToCart, products, switchTab } = useApp();
 
   if (!wishlistModalOpen) return null;
 
@@ -20,7 +20,19 @@ export default function WishlistModal() {
         </div>
 
         {wishlistItems.length === 0 ? (
-          <div className="text-center py-10 text-[#7F8C8D]">No saved favorites yet.</div>
+          <div className="text-center py-10 text-[#7F8C8D] space-y-4">
+            <p className="font-semibold">No saved favorites yet.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setWishlistModalOpen(false);
+                switchTab('catalog');
+              }}
+              className="btn-primary"
+            >
+              <i className="fa-solid fa-cookie-bite" /> Browse Menu
+            </button>
+          </div>
         ) : (
           <div className="space-y-3">
             {wishlistItems.map((item) => {
@@ -38,7 +50,7 @@ export default function WishlistModal() {
                     )}
                     <div>
                       <div className="font-bold text-sm text-[#2C1810]">{item.product_name}</div>
-                      <div className="text-xs font-bold text-[#8B4513]">{money(item.sale_price ?? item.price)}</div>
+                      <div className="text-xs font-bold text-[#8B4513]">{money(item.price)}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

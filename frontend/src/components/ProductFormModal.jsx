@@ -2,14 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 
 export default function ProductFormModal({ onSaved }) {
-  const { productFormModal, setProductFormModal, categories, request, loadCatalogData, showToast } = useApp();
+  const { productFormModal, setProductFormModal, request, loadCatalogData, showToast } = useApp();
   const { open, product } = productFormModal;
 
   const [name, setName] = useState('');
   const [sku, setSku] = useState('');
-  const [categoryId, setCategoryId] = useState('');
   const [price, setPrice] = useState('');
-  const [salePrice, setSalePrice] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [saving, setSaving] = useState(false);
@@ -18,21 +16,17 @@ export default function ProductFormModal({ onSaved }) {
     if (product) {
       setName(product.name || '');
       setSku(product.sku || '');
-      setCategoryId(product.category_id ? String(product.category_id) : '');
       setPrice(product.price ?? '');
-      setSalePrice(product.sale_price ?? '');
       setDescription(product.description || '');
       setImageUrl(product.images?.[0]?.image_url || '');
     } else {
       setName('');
       setSku('');
-      setCategoryId(categories[0]?.id ? String(categories[0].id) : '');
       setPrice('');
-      setSalePrice('');
       setDescription('');
       setImageUrl('');
     }
-  }, [product, open, categories]);
+  }, [product, open]);
 
   if (!open) return null;
 
@@ -43,9 +37,8 @@ export default function ProductFormModal({ onSaved }) {
       const payload = {
         name: name.trim(),
         sku: sku.trim(),
-        category_id: categoryId ? Number(categoryId) : null,
         price: Number(price),
-        sale_price: salePrice !== '' ? Number(salePrice) : null,
+        sale_price: null,
         description,
       };
 
@@ -100,24 +93,9 @@ export default function ProductFormModal({ onSaved }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Category</label>
-              <select className="form-control" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                <option value="">None</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Price (Rs)</label>
-              <input type="number" step="0.01" className="form-control" required value={price} onChange={(e) => setPrice(e.target.value)} />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Sale Price</label>
-              <input type="number" step="0.01" className="form-control" value={salePrice} onChange={(e) => setSalePrice(e.target.value)} />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-[#7F8C8D] mb-1">Price (Rs)</label>
+            <input type="number" step="0.01" className="form-control" required value={price} onChange={(e) => setPrice(e.target.value)} />
           </div>
 
           <div>

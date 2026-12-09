@@ -49,7 +49,7 @@ async function seedDemoData() {
     { name: 'Waleed Owner', email: 'owner@freshco.com', phone: '+923000000001', role: 'owner' },
     { name: 'Admin User', email: 'admin@freshco.com', phone: '+923000000002', role: 'admin' },
     { name: 'Manager User', email: 'manager@freshco.com', phone: '+923000000003', role: 'manager' },
-    { name: 'Ali Cashier', email: 'cashier@freshco.com', phone: '+923000000004', role: 'cashier' },
+    { name: 'Cashier', email: 'cashier@freshco.com', phone: '+923000000004', role: 'cashier' },
     { name: 'Sara Ahmed', email: 'sara@gmail.com', phone: '+923111111111', role: 'customer' },
     { name: 'Hamza Khan', email: 'hamza@gmail.com', phone: '+923222222222', role: 'customer' },
   ];
@@ -81,10 +81,9 @@ async function seedDemoData() {
     });
   }
 
-  // 2. Branches
+  // 2. Branches (Single Branch)
   const demoBranches = [
-    { name: 'Gulberg Main Bakery', code: 'MAIN', address: '12 Main Blvd, Gulberg III', city: 'Lahore', phone: '+92423555111' },
-    { name: 'DHA Phase 5 Outlet', code: 'DHA5', address: 'Sector C Commercial, DHA Phase 5', city: 'Lahore', phone: '+92423555222' },
+    { name: 'Freshco Bakers', code: 'MAIN', address: 'H324+QHM, Adiyala Rd, Ali Town Rawalpindi', city: 'Rawalpindi', phone: '03218521946' },
   ];
 
   const branchMap = {};
@@ -126,7 +125,7 @@ async function seedDemoData() {
       slug: 'artisanal-sourdough-loaf',
       description: '36-hour slow-fermented country sourdough with a blistered golden crust and tender open crumb.',
       price: 450,
-      sale_price: 400,
+      sale_price: null,
       cost_price: 220,
       category_id: catMap['breads-and-sourdough'].id,
       is_featured: true,
@@ -139,7 +138,7 @@ async function seedDemoData() {
       slug: 'belgian-chocolate-fudge-cake',
       description: 'Rich dark Belgian ganache layered over moist Dutch-process cocoa sponge.',
       price: 1800,
-      sale_price: 1650,
+      sale_price: null,
       cost_price: 900,
       category_id: catMap['celebration-cakes'].id,
       is_featured: true,
@@ -165,7 +164,7 @@ async function seedDemoData() {
       slug: 'red-velvet-supreme-cake',
       description: 'Velvety crimson sponge finished with whipped Madagascar vanilla cream cheese frosting.',
       price: 2200,
-      sale_price: 1950,
+      sale_price: null,
       cost_price: 1100,
       category_id: catMap['celebration-cakes'].id,
       is_featured: true,
@@ -297,9 +296,9 @@ async function seedDemoData() {
       payment_method: 'CARD',
       subtotal: 2050,
       discount_total: 102.5,
-      tax_total: 100,
+      tax_total: 0,
       delivery_fee: 150,
-      total: 2197.5,
+      total: 2097.5,
       address_id: saraAddr.id,
       delivery_address: saraAddr.line1,
       notes: 'Ring the bell on arrival',
@@ -343,9 +342,9 @@ async function seedDemoData() {
       payment_method: 'CASH',
       subtotal: 1120,
       discount_total: 0,
-      tax_total: 56,
+      tax_total: 0,
       delivery_fee: 0,
-      total: 1176,
+      total: 1120,
       items: [
         { id: item1Id, product_id: psProd.id, product_name: psProd.name, unit_price: 900, quantity: 1, discount: 0, total: 900 },
         { id: item2Id, product_id: svProd.id, product_name: svProd.name, unit_price: 220, quantity: 1, discount: 0, total: 220 },

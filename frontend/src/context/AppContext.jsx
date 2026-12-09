@@ -143,7 +143,10 @@ export function AppProvider({ children }) {
     localStorage.setItem('freshco_active_role', 'customer');
     localStorage.setItem('freshco_active_tab', tab);
     window.location.hash = `#${tab}`;
-  }, []);
+    if (tab === 'home' || tab === 'catalog') {
+      loadCatalogData();
+    }
+  }, [loadCatalogData]);
 
   const switchAdminTab = useCallback((tab) => {
     setCurrentRole('admin');
@@ -165,7 +168,7 @@ export function AppProvider({ children }) {
   }, [currentUser]);
 
   const addToCart = useCallback((product, qty = 1, customLabel = null) => {
-    const unitPrice = Number(product.sale_price ?? product.price);
+    const unitPrice = Number(product.price);
     const displayName = customLabel ? `${product.name} (${customLabel})` : product.name;
     setCart((prev) => {
       const idx = prev.findIndex((i) => i.product_id === product.id && i.name === displayName);

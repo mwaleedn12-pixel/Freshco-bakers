@@ -3,34 +3,27 @@ import ProductCard from '../components/ProductCard';
 import { useApp } from '../context/AppContext';
 
 export default function CatalogView() {
-  const { products, categories, isLoadingCatalog } = useApp();
+  const { products, isLoadingCatalog } = useApp();
   const [search, setSearch] = useState('');
-  const [selectedCat, setSelectedCat] = useState('all');
   const [sortBy, setSortBy] = useState('default');
 
   const filtered = useMemo(() => {
     let list = [...products];
-    if (selectedCat !== 'all') {
-      list = list.filter((p) => String(p.category_id) === String(selectedCat));
-    }
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter(
         (p) =>
           p.name.toLowerCase().includes(q) ||
-          (p.description || '').toLowerCase().includes(q) ||
-          (p.sku || '').toLowerCase().includes(q)
+          (p.description || '').toLowerCase().includes(q)
       );
     }
     if (sortBy === 'price-low') {
-      list.sort((a, b) => (a.sale_price ?? a.price) - (b.sale_price ?? b.price));
+      list.sort((a, b) => a.price - b.price);
     } else if (sortBy === 'price-high') {
-      list.sort((a, b) => (b.sale_price ?? b.price) - (a.sale_price ?? a.price));
-    } else if (sortBy === 'rating') {
-      list.sort((a, b) => (b.average_rating || 5) - (a.average_rating || 5));
+      list.sort((a, b) => b.price - a.price);
     }
     return list;
-  }, [products, selectedCat, search, sortBy]);
+  }, [products, search, sortBy]);
 
   return (
     <div className="space-y-6">
@@ -51,38 +44,8 @@ export default function CatalogView() {
             <option value="default">Featured</option>
             <option value="price-low">Price: Low to High</option>
             <option value="price-high">Price: High to Low</option>
-            <option value="rating">Top Rated</option>
           </select>
         </div>
-      </div>
-
-      {/* Category Pills */}
-      <div className="flex gap-2 flex-wrap">
-        <button
-          type="button"
-          onClick={() => setSelectedCat('all')}
-          className={`px-4 py-2 rounded-full text-xs font-bold border cursor-pointer ${
-            selectedCat === 'all'
-              ? 'bg-[#8B4513] text-white border-[#8B4513]'
-              : 'bg-white text-[#2C1810] border-[#E8DCCF]'
-          }`}
-        >
-          All Items
-        </button>
-        {categories.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => setSelectedCat(String(c.id))}
-            className={`px-4 py-2 rounded-full text-xs font-bold border cursor-pointer ${
-              selectedCat === String(c.id)
-                ? 'bg-[#8B4513] text-white border-[#8B4513]'
-                : 'bg-white text-[#2C1810] border-[#E8DCCF]'
-            }`}
-          >
-            {c.name}
-          </button>
-        ))}
       </div>
 
       {isLoadingCatalog ? (

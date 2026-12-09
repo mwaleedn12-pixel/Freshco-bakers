@@ -4,7 +4,7 @@ import ProductCard from '../components/ProductCard';
 import { useApp } from '../context/AppContext';
 
 export default function CustomerHome() {
-  const { products, wishlistIds, currentUser, isStaff, switchTab, isLoadingCatalog } = useApp();
+  const { products, wishlistIds, currentUser, isStaff, switchTab, isLoadingCatalog, setWishlistModalOpen } = useApp();
 
   const bestSelling = products.slice(0, 4);
   const favorites = products.filter((p) => wishlistIds.includes(p.id));
@@ -18,7 +18,7 @@ export default function CustomerHome() {
       >
         <div className="relative z-10 space-y-5">
           <span className="inline-block px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold uppercase tracking-wider text-[#F39C12]">
-            🥐 Baked Fresh Daily in Lahore
+            🥐 Baked Fresh Daily
           </span>
           <h1 className="text-3xl md:text-5xl font-extrabold leading-tight">
             Artisanal Sourdough &amp; Royal Celebration Cakes
@@ -79,7 +79,12 @@ export default function CustomerHome() {
       {/* Your Favorites (logged-in non-staff) */}
       {currentUser && !isStaff && favorites.length > 0 && (
         <section>
-          <h2 className="text-2xl font-extrabold text-[#2C1810] mb-4">Your Favorites ❤️</h2>
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-2xl font-extrabold text-[#2C1810]">Your Favorites ❤️</h2>
+            <button type="button" onClick={() => setWishlistModalOpen(true)} className="btn-secondary text-sm">
+              View Wishlist <i className="fa-solid fa-arrow-right" />
+            </button>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {favorites.map((p) => (
               <ProductCard key={p.id} product={p} />

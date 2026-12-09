@@ -18,7 +18,7 @@ export default function ProductDetailsModal() {
 
   if (!detailsProduct) return null;
 
-  const basePrice = Number(detailsProduct.sale_price ?? detailsProduct.price);
+  const basePrice = Number(detailsProduct.price);
   const finalPrice = Number((basePrice * sizeMultiplier).toFixed(2));
   const imgUrl = detailsProduct.images?.[0]?.image_url || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80';
 
@@ -47,14 +47,15 @@ export default function ProductDetailsModal() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <img src={imgUrl} alt={detailsProduct.name} className="w-full h-56 object-cover rounded-2xl border border-[#E8DCCF]" />
-            <div className="mt-3 flex items-center justify-between text-sm">
-              <span className="font-bold text-[#F39C12]">
-                <i className="fa-solid fa-star" /> {detailsProduct.average_rating || '5.0'} ({detailsProduct.review_count || 0} reviews)
-              </span>
-              <span className="text-[#7F8C8D] font-mono text-xs">SKU: {detailsProduct.sku}</span>
-            </div>
-            <p className="text-sm text-[#7F8C8D] mt-2 leading-relaxed">{detailsProduct.description}</p>
+            <img
+              src={imgUrl}
+              alt=""
+              className="w-full h-56 object-cover rounded-2xl border border-[#E8DCCF]"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+            <p className="text-sm text-[#7F8C8D] mt-3 leading-relaxed">{detailsProduct.description}</p>
           </div>
 
           <div className="space-y-4">

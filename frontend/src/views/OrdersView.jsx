@@ -60,7 +60,13 @@ export default function OrdersView() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className={`status-badge status-${o.status}`}>{o.status}</span>
+            <span className={`status-badge status-${o.status}`}>
+              {o.order_type === 'PICKUP' && o.status === 'OUT_FOR_DELIVERY'
+                ? 'READY FOR PICKUP'
+                : o.order_type === 'PICKUP' && (o.status === 'DELIVERED' || o.status === 'PICKED_UP')
+                ? 'PICKED UP'
+                : o.status}
+            </span>
             <span className={`status-badge status-${o.payment_status}`}>{o.payment_status}</span>
           </div>
         </div>
@@ -83,11 +89,6 @@ export default function OrdersView() {
         <div className="flex flex-wrap justify-between items-center gap-3 pt-2 border-t border-[#FAF5EF] text-sm">
           <div className="font-extrabold text-[#2C1810]">Total: {money(o.total)}</div>
           <div className="flex gap-2">
-            {o.whatsapp_url && (
-              <a href={o.whatsapp_url} target="_blank" rel="noreferrer" className="btn-secondary py-1.5 px-3 text-xs text-[#27AE60]">
-                <i className="fa-brands fa-whatsapp" /> WhatsApp Support
-              </a>
-            )}
             {currentUser && ['PENDING', 'CONFIRMED'].includes(o.status) && (
               <button type="button" onClick={() => handleCancel(o.id)} className="btn-secondary py-1.5 px-3 text-xs text-[#E74C3C]">
                 Cancel Order
@@ -103,11 +104,11 @@ export default function OrdersView() {
     <div className="space-y-8">
       <div className="bg-white rounded-3xl border border-[#E8DCCF] p-7 shadow-sm">
         <h1 className="text-2xl font-extrabold text-[#2C1810] mb-1">Track Your Order Live</h1>
-        <p className="text-sm text-[#7F8C8D] mb-4">Enter your Freshco order number (e.g. FB-2026-8812) to check real-time status.</p>
+        <p className="text-sm text-[#7F8C8D] mb-4">Enter your 10-digit Freshco order number to check real-time status.</p>
         <form onSubmit={handleTrack} className="flex gap-3 max-w-lg">
           <input
             className="form-control font-mono"
-            placeholder="FB-2026-8812"
+            placeholder="1234567890"
             value={searchNum}
             onChange={(e) => setSearchNum(e.target.value)}
           />

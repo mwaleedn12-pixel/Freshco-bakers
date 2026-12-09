@@ -18,7 +18,7 @@ export default function Footer() {
             <span className="brand-title text-xl font-extrabold">Freshco Bakers</span>
           </div>
           <p className="text-sm text-[#D7CCC8] leading-relaxed max-w-md">
-            Handcrafted sourdough, Belgian chocolate cakes, and French pastries baked fresh every morning across Lahore.
+            Freshly baked breads, celebration cakes, and pastries crafted daily with care.
           </p>
         </div>
 
@@ -26,46 +26,65 @@ export default function Footer() {
           <h4 className="font-bold text-[#F39C12] mb-3 text-sm uppercase tracking-wider">Quick Links</h4>
           <ul className="space-y-2 text-sm list-none p-0 m-0">
             <li>
-              <button onClick={() => switchTab('home')} className="text-[#D7CCC8] hover:text-white bg-transparent border-0 cursor-pointer p-0">
-                Home
-              </button>
+              <a
+                href="#catalog"
+                onClick={(e) => {
+                  e.preventDefault();
+                  switchTab('catalog');
+                }}
+                className="text-[#D7CCC8] hover:text-white no-underline"
+              >
+                Menu
+              </a>
             </li>
             <li>
-              <button onClick={() => switchTab('catalog')} className="text-[#D7CCC8] hover:text-white bg-transparent border-0 cursor-pointer p-0">
-                Bakery Menu
-              </button>
+              <a
+                href="#cake"
+                onClick={(e) => {
+                  e.preventDefault();
+                  switchTab('cake');
+                }}
+                className="text-[#D7CCC8] hover:text-white no-underline"
+              >
+                Custom Cakes
+              </a>
             </li>
             <li>
-              <button onClick={() => switchTab('cake')} className="text-[#D7CCC8] hover:text-white bg-transparent border-0 cursor-pointer p-0">
-                Custom Cake Studio
-              </button>
-            </li>
-            <li>
-              <button onClick={() => switchTab('orders')} className="text-[#D7CCC8] hover:text-white bg-transparent border-0 cursor-pointer p-0">
+              <a
+                href="#orders"
+                onClick={(e) => {
+                  e.preventDefault();
+                  switchTab('orders');
+                }}
+                className="text-[#D7CCC8] hover:text-white no-underline"
+              >
                 Track Order
-              </button>
+              </a>
             </li>
           </ul>
         </div>
 
         <div>
-          <h4 className="font-bold text-[#F39C12] mb-3 text-sm uppercase tracking-wider">Flagship Outlets</h4>
-          <p className="text-sm text-[#D7CCC8] mb-1.5">
+          <h4 className="font-bold text-[#F39C12] mb-3 text-sm uppercase tracking-wider">Visit &amp; Contact</h4>
+          <p className="text-sm text-[#D7CCC8] mb-2">
             <i className="fa-solid fa-location-dot text-[#E67E22] mr-2" />
-            Gulberg III Main Blvd, Lahore
-          </p>
-          <p className="text-sm text-[#D7CCC8] mb-1.5">
-            <i className="fa-solid fa-location-dot text-[#E67E22] mr-2" />
-            DHA Phase 5 Commercial, Lahore
+            <a
+              href="https://maps.app.goo.gl/j7upDe3vaa5SmkoEA"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#D7CCC8] hover:text-white underline"
+            >
+              H324+QHM, Adiyala Rd, Ali Town Rawalpindi
+            </a>
           </p>
           <p className="text-sm text-[#D7CCC8]">
             <i className="fa-solid fa-phone text-[#E67E22] mr-2" />
-            +92 42 3555 111
+            03218521946
           </p>
         </div>
       </div>
       <div className="border-t border-white/10 text-center py-4 text-xs text-[#A1887F]">
-        © {new Date().getFullYear()} Freshco Bakers. Powered by Node.js, Express, React, Tailwind CSS &amp; MongoDB.
+        © {new Date().getFullYear()} Freshco Bakers.
       </div>
     </footer>
   );

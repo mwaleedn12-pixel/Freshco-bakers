@@ -10,7 +10,7 @@ export default function PosView() {
   const [processing, setProcessing] = useState(false);
 
   const addItemToPos = (product) => {
-    const unitPrice = Number(product.sale_price ?? product.price);
+    const unitPrice = Number(product.price);
     setPosCart((prev) => {
       const idx = prev.findIndex((i) => i.product_id === product.id);
       if (idx !== -1) {
@@ -46,8 +46,7 @@ export default function PosView() {
   };
 
   const subtotal = posCart.reduce((acc, i) => acc + i.price * i.quantity, 0);
-  const tax = Number(((subtotal * 5) / 100).toFixed(2));
-  const total = Number((subtotal + tax).toFixed(2));
+  const total = Number(subtotal.toFixed(2));
 
   const completeSale = async () => {
     if (posCart.length === 0) return showToast('POS cart is empty.', 'error');
@@ -107,7 +106,7 @@ export default function PosView() {
               >
                 <div className="text-[10px] font-mono text-[#7F8C8D]">{p.sku}</div>
                 <div className="font-bold text-sm text-[#2C1810] mt-1 line-clamp-2">{p.name}</div>
-                <div className="font-extrabold text-sm text-[#8B4513] mt-2">{money(p.sale_price ?? p.price)}</div>
+                <div className="font-extrabold text-sm text-[#8B4513] mt-2">{money(p.price)}</div>
               </Tilt3DCard>
             ))}
           </div>
@@ -149,7 +148,6 @@ export default function PosView() {
             </div>
             <div className="text-sm space-y-1">
               <div className="flex justify-between"><span>Subtotal</span><span>{money(subtotal)}</span></div>
-              <div className="flex justify-between"><span>Tax (5%)</span><span>{money(tax)}</span></div>
               <div className="flex justify-between font-extrabold text-base pt-1 border-t border-[#E8DCCF]">
                 <span>Total</span><span className="text-[#8B4513]">{money(total)}</span>
               </div>

@@ -81,8 +81,7 @@ export default function AdminProducts() {
                 <td className="p-4 font-mono text-xs text-[#7F8C8D]">{p.sku}</td>
                 <td className="p-4 font-bold text-[#2C1810]">{p.name}</td>
                 <td className="p-4 font-bold text-[#8B4513]">
-                  {money(p.sale_price ?? p.price)}
-                  {p.sale_price && <span className="text-xs text-[#7F8C8D] line-through ml-1.5">{money(p.price)}</span>}
+                  {money(p.price)}
                 </td>
                 <td className="p-4">
                   <span className={`status-badge status-${p.status}`}>{p.status}</span>
