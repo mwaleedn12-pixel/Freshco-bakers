@@ -1,12 +1,22 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Tilt3DCard from '../components/Tilt3DCard';
 import ProductCard from '../components/ProductCard';
 import { useApp } from '../context/AppContext';
+import { apiFetch } from '../api/client';
 
 export default function CustomerHome() {
   const { products, wishlistIds, currentUser, isStaff, switchTab, isLoadingCatalog, setWishlistModalOpen } = useApp();
+  const [bestSelling, setBestSelling] = useState([]);
 
-  const bestSelling = products.slice(0, 4);
+  useEffect(() => {
+    apiFetch('/products/best-selling', { auth: false })
+      .then((list) => {
+        if (Array.isArray(list) && list.length > 0) setBestSelling(list);
+      })
+      .catch(() => {});
+  }, [products]);
+
+  const displayedBestSelling = bestSelling.length > 0 ? bestSelling : products.slice(0, 4);
   const favorites = products.filter((p) => wishlistIds.includes(p.id));
 
   return (
@@ -69,7 +79,7 @@ export default function CustomerHome() {
           <div className="text-center py-12 text-[#7F8C8D]">Loading fresh bakery catalog...</div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {bestSelling.map((p) => (
+            {displayedBestSelling.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
@@ -80,7 +90,7 @@ export default function CustomerHome() {
       {currentUser && !isStaff && favorites.length > 0 && (
         <section>
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-extrabold text-[#2C1810]">Your Favorites ❤️</h2>
+            <h2 className="text-2xl font-extrabold text-[#2C1810]">Your Favorites</h2>
             <button type="button" onClick={() => setWishlistModalOpen(true)} className="btn-secondary text-sm">
               View Wishlist <i className="fa-solid fa-arrow-right" />
             </button>

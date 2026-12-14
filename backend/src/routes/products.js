@@ -1,5 +1,5 @@
 const express = require('express');
-const { Product, Review, AuditLog, getNextId } = require('../models');
+const { Product, Review, AuditLog, Order, getNextId } = require('../models');
 const { requireAuth, requireRoles } = require('../middleware/auth');
 const { ApiError, asyncHandler } = require('../middleware/errorHandler');
 
@@ -88,6 +88,27 @@ router.get(
         .limit(limit),
     ]);
     res.json({ items: await enrichProductsWithRatings(items), total, page, limit });
+  })
+);
+
+router.get(
+  '/best-selling',
+  asyncHandler(async (_req, res) => {
+    const orders = await Order.find({ status: { $ne: 'CANCELLED' } });
+    const salesByProductId = {};
+    for (const o of orders) {
+      for (const item of o.items || []) {
+        if (!item.product_id) continue;
+        salesByProductId[item.product_id] = (salesByProductId[item.product_id] || 0) + Number(item.quantity || 0);
+      }
+    }
+
+    const activeProducts = await Product.find({ status: 'active' }).sort({ id: 1 });
+    const sorted = [...activeProducts]
+      .sort((a, b) => (salesByProductId[b.id] || 0) - (salesByProductId[a.id] || 0))
+      .slice(0, 4);
+
+    res.json(await enrichProductsWithRatings(sorted));
   })
 );
 

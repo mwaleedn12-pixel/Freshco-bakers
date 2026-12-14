@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { money } from '../api/client';
 
 export default function ProductCard({ product }) {
-  const { wishlistIds, toggleWishlist, addToCart, setDetailsProduct, isStaff } = useApp();
+  const { currentUser, wishlistIds, toggleWishlist, addToCart, setDetailsProduct, isStaff } = useApp();
   const isWished = wishlistIds.includes(product.id);
   const imgUrl =
     product.images?.[0]?.image_url ||
@@ -24,7 +24,7 @@ export default function ProductCard({ product }) {
               e.currentTarget.style.display = 'none';
             }}
           />
-          {!isStaff && (
+          {currentUser && !isStaff && (
             <button
               type="button"
               onClick={() => toggleWishlist(product.id)}
