@@ -96,16 +96,23 @@ router.get(
   asyncHandler(async (_req, res) => {
     const orders = await Order.find({ status: { $ne: 'CANCELLED' } });
     const salesByProductId = {};
+    const salesByName = {};
     for (const o of orders) {
       for (const item of o.items || []) {
-        if (!item.product_id) continue;
-        salesByProductId[item.product_id] = (salesByProductId[item.product_id] || 0) + Number(item.quantity || 0);
+        const qty = Number(item.quantity || 0);
+        if (item.product_id) {
+          salesByProductId[item.product_id] = (salesByProductId[item.product_id] || 0) + qty;
+        }
+        if (item.product_name) {
+          salesByName[item.product_name] = (salesByName[item.product_name] || 0) + qty;
+        }
       }
     }
 
     const activeProducts = await Product.find({ status: 'active' }).sort({ id: 1 });
+    const getSold = (p) => Math.max(salesByProductId[p.id] || 0, salesByName[p.name] || 0);
     const sorted = [...activeProducts]
-      .sort((a, b) => (salesByProductId[b.id] || 0) - (salesByProductId[a.id] || 0))
+      .sort((a, b) => getSold(b) - getSold(a))
       .slice(0, 4);
 
     res.json(await enrichProductsWithRatings(sorted));

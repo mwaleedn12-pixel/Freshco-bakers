@@ -77,9 +77,20 @@ export default function Footer() {
               H324+QHM, Adiyala Rd, Ali Town Rawalpindi
             </a>
           </p>
-          <p className="text-sm text-[#D7CCC8]">
+          <p className="text-sm text-[#D7CCC8] mb-2">
             <i className="fa-solid fa-phone text-[#E67E22] mr-2" />
-            03218521946
+            <a
+              href="https://wa.me/923218521946"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#D7CCC8] hover:text-white underline"
+            >
+              03218521946
+            </a>
+          </p>
+          <p className="text-sm text-[#D7CCC8]">
+            <i className="fa-regular fa-clock text-[#E67E22] mr-2" />
+            6:30 AM to 12:30 AM Daily
           </p>
         </div>
       </div>
