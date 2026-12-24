@@ -68,3 +68,10 @@
 - Removed `in Lahore` from the hero badge in `CustomerHome.jsx`.
 - Renamed `END (Out For Delivery)` to `END` in `AdminKanban.jsx`.
 - Updated `OrdersView.jsx` so `PICKUP` orders display `READY FOR PICKUP` (when `OUT_FOR_DELIVERY`) and `PICKED UP` (when `DELIVERED`/`PICKED_UP`).
+
+### [2026-12-24] Phase 9: Custom Cake Builder Rebuild, Admin Cake Requests Tab & Fresh Landing Behavior
+- **Always Land on Guest Home (`AppContext.jsx`, `AuthModal.jsx`):** Stopped persisting auth token, active role, and active tab in `localStorage`, and cleared them on startup so running the app or duplicating a browser tab always opens the non-registered customer Home page.
+- **Custom Cake Backend (`CustomCakeRequest.js`, `customCakes.js`):** Added local Pakistani PKR pricing calculator (flavor, weight/tiers, frosting, rush deadline), receipt upload/download, personal info & delivery fee fields, Kanban status workflow, cancel-only-before-CONFIRMED guard, and automatic creation/sync of a linked `Order` (with unique 10-digit order number) on confirmation so customers can track it in Track Order and completed cake orders appear in Orders Board → `DELIVERED / PICKED UP`.
+- **Custom Cake 3-Column UI (`CustomCakeView.jsx`):** Rebuilt into 3 sections (Cake Architect with live Cake Price, Personal Info & Order Summary without Special Instructions/Promo Code with `Submit Cake Request` button, and Your Requests with cancel-before-confirmed).
+- **Admin Cake Requests Tab (`AdminCakeRequests.jsx`, `Header.jsx`, `App.jsx`):** Added 5-column Kanban board (no `DELIVERED / PICKED UP` column; cancel only in `PENDING`; completing moves the order to Orders Board).
+- **JWT Authentication Verified:** Confirmed already implemented in `backend/src/middleware/auth.js` (`jsonwebtoken` sign/verify, Bearer token, RBAC) and `frontend/src/api/client.js`.

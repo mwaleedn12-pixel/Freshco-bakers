@@ -31,7 +31,6 @@ export default function AuthModal() {
       const body = mode === 'login' ? { email, password } : { name, email, password };
       const data = await apiFetch(endpoint, { method: 'POST', body, auth: false });
 
-      localStorage.setItem('access_token', data.access_token);
       setToken(data.access_token);
       setCurrentUser(data.user);
       setAuthModalOpen(false);

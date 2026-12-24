@@ -4,13 +4,13 @@ import { apiFetch } from '../api/client';
 const AppContext = createContext(null);
 
 const CUSTOMER_TABS = ['home', 'catalog', 'cake', 'orders'];
-const ADMIN_TABS = ['overview', 'products', 'orders-kanban', 'settings'];
+const ADMIN_TABS = ['overview', 'products', 'orders-kanban', 'cake-requests', 'settings'];
 
 export function AppProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem('access_token') || null);
+  const [token, setToken] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
-  const [currentRole, setCurrentRole] = useState(() => localStorage.getItem('freshco_active_role') || 'customer');
-  const [currentTab, setCurrentTab] = useState(() => localStorage.getItem('freshco_active_tab') || 'home');
+  const [currentRole, setCurrentRole] = useState('customer');
+  const [currentTab, setCurrentTab] = useState('home');
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -43,14 +43,14 @@ export function AppProvider({ children }) {
 
   const logout = useCallback((notify = true) => {
     localStorage.removeItem('access_token');
+    localStorage.removeItem('freshco_active_role');
+    localStorage.removeItem('freshco_active_tab');
     setToken(null);
     setCurrentUser(null);
     setWishlistIds([]);
     setWishlistItems([]);
     setCurrentRole('customer');
     setCurrentTab('home');
-    localStorage.setItem('freshco_active_role', 'customer');
-    localStorage.setItem('freshco_active_tab', 'home');
     window.location.hash = '#home';
     if (notify) showToast('Signed out successfully.', 'info');
   }, [showToast]);
@@ -96,22 +96,16 @@ export function AppProvider({ children }) {
     } catch (_) {}
   }, []);
 
-  // Init app
+  // Init app — always start fresh on the non-registered customer home page
   useEffect(() => {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('freshco_active_role');
+    localStorage.removeItem('freshco_active_tab');
+    setCurrentRole('customer');
+    setCurrentTab('home');
+    window.location.hash = '#home';
     refreshSettings();
     loadCatalogData();
-
-    const hash = (window.location.hash || '').replace('#', '').trim();
-    if (CUSTOMER_TABS.includes(hash)) {
-      setCurrentRole('customer');
-      setCurrentTab(hash);
-    } else if (ADMIN_TABS.includes(hash)) {
-      setCurrentRole('admin');
-      setCurrentTab(hash);
-    } else if (hash === 'pos') {
-      setCurrentRole('pos');
-      setCurrentTab('pos');
-    }
   }, [loadCatalogData, refreshSettings]);
 
   // Restore session from token
@@ -140,8 +134,6 @@ export function AppProvider({ children }) {
   const switchTab = useCallback((tab) => {
     setCurrentRole('customer');
     setCurrentTab(tab);
-    localStorage.setItem('freshco_active_role', 'customer');
-    localStorage.setItem('freshco_active_tab', tab);
     window.location.hash = `#${tab}`;
     if (tab === 'home' || tab === 'catalog') {
       loadCatalogData();
@@ -151,8 +143,6 @@ export function AppProvider({ children }) {
   const switchAdminTab = useCallback((tab) => {
     setCurrentRole('admin');
     setCurrentTab(tab);
-    localStorage.setItem('freshco_active_role', 'admin');
-    localStorage.setItem('freshco_active_tab', tab);
     window.location.hash = `#${tab}`;
   }, []);
 
@@ -162,8 +152,6 @@ export function AppProvider({ children }) {
     setCurrentRole(role);
     const nextTab = role === 'admin' ? 'overview' : role === 'pos' ? 'pos' : 'home';
     setCurrentTab(nextTab);
-    localStorage.setItem('freshco_active_role', role);
-    localStorage.setItem('freshco_active_tab', nextTab);
     window.location.hash = `#${nextTab}`;
   }, [currentUser]);
 

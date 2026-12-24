@@ -107,6 +107,7 @@ export default function Header() {
                 { id: 'overview', label: 'Overview' },
                 { id: 'products', label: 'Products' },
                 { id: 'orders-kanban', label: 'Orders Board' },
+                { id: 'cake-requests', label: 'Cake Requests' },
                 { id: 'settings', label: 'Settings' },
               ].map((item) => {
                 const active = currentTab === item.id;

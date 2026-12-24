@@ -19,6 +19,7 @@ import OrdersView from './views/OrdersView';
 import AdminOverview from './views/AdminOverview';
 import AdminProducts from './views/AdminProducts';
 import AdminKanban from './views/AdminKanban';
+import AdminCakeRequests from './views/AdminCakeRequests';
 import AdminSettings from './views/AdminSettings';
 import PosView from './views/PosView';
 
@@ -30,6 +31,7 @@ function MainShell() {
       if (!isStaff) return <AccessDenied viewName="Admin Dashboard" />;
       if (currentTab === 'products') return <AdminProducts />;
       if (currentTab === 'orders-kanban') return <AdminKanban />;
+      if (currentTab === 'cake-requests') return <AdminCakeRequests />;
       if (currentTab === 'settings') return <AdminSettings />;
       return <AdminOverview />;
     }
