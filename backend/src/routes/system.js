@@ -3,7 +3,6 @@ const env = require('../config/env');
 const { getDbStatus } = require('../config/db');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { Product, Category, Branch, Order, User, Review } = require('../models');
-const { seedDemoData } = require('../services/seedService');
 
 const router = express.Router();
 const startTime = Date.now();
@@ -49,14 +48,6 @@ router.get(
       reviews,
       timestamp: new Date().toISOString(),
     });
-  })
-);
-
-router.post(
-  '/seed',
-  asyncHandler(async (_req, res) => {
-    const result = await seedDemoData();
-    res.json(result);
   })
 );
 

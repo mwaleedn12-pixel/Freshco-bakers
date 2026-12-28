@@ -108,7 +108,6 @@ export default function OrdersView() {
         <form onSubmit={handleTrack} className="flex gap-3 max-w-lg">
           <input
             className="form-control font-mono"
-            placeholder="1234567890"
             value={searchNum}
             onChange={(e) => setSearchNum(e.target.value)}
           />

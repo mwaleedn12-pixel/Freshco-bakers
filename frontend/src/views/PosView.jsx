@@ -97,7 +97,7 @@ export default function PosView() {
             </button>
           </form>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 max-h-[calc(100vh-270px)] overflow-y-auto pr-1">
             {products.map((p) => (
               <Tilt3DCard
                 key={p.id}

@@ -179,13 +179,12 @@ export default function CustomCakeView() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
       {/* Column 1: Custom Cake Architect */}
-      <div className="bg-white rounded-3xl border border-[#E8DCCF] p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-3xl border border-[#E8DCCF] p-6 shadow-sm flex flex-col gap-4 h-full">
         <div>
           <span className="status-badge status-PREPARING mb-2">Step 1 · Cake Architect</span>
           <h1 className="text-xl font-extrabold text-[#2C1810]">Custom Cake Architect</h1>
-          <p className="text-xs text-[#7F8C8D] mt-0.5">Live pricing based on Pakistani bakery rates.</p>
         </div>
 
         <div>
@@ -230,28 +229,23 @@ export default function CustomCakeView() {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#7F8C8D] uppercase mb-1">Theme / Color Palette</label>
-          <input className="form-control" value={theme} onChange={(e) => setTheme(e.target.value)} />
-        </div>
-
-        <div>
           <label className="block text-xs font-bold text-[#7F8C8D] uppercase mb-1">Event Date</label>
           <input type="date" className="form-control" required value={requestedDate} onChange={(e) => setRequestedDate(e.target.value)} />
         </div>
 
         <div>
           <label className="block text-xs font-bold text-[#7F8C8D] uppercase mb-1">Cake Message / Inscription</label>
-          <textarea rows={2} className="form-control" value={message} onChange={(e) => setMessage(e.target.value)} />
-        </div>
-
-        <div className="bg-[#FAF5EF] border border-[#E8DCCF] rounded-2xl p-4 flex justify-between items-center">
-          <span className="text-xs font-extrabold uppercase text-[#7F8C8D]">Cake Price</span>
-          <span className="text-2xl font-extrabold text-[#8B4513]">{money(cakePrice)}</span>
+          <textarea
+            rows={1}
+            className="form-control h-[42px] resize-none overflow-y-auto"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+          />
         </div>
       </div>
 
       {/* Column 2: Personal Information & Order Summary */}
-      <div className="bg-white rounded-3xl border border-[#E8DCCF] p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-3xl border border-[#E8DCCF] p-6 shadow-sm flex flex-col gap-4 h-full">
         <div>
           <span className="status-badge status-CONFIRMED mb-2">Step 2 · Details &amp; Summary</span>
           <h2 className="text-xl font-extrabold text-[#2C1810]">Order Summary</h2>
@@ -352,7 +346,7 @@ export default function CustomCakeView() {
       </div>
 
       {/* Column 3: Your Requests */}
-      <div className="bg-white rounded-3xl border border-[#E8DCCF] p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-3xl border border-[#E8DCCF] p-6 shadow-sm flex flex-col gap-4 h-full min-h-0">
         <div>
           <span className="status-badge status-READY mb-2">Step 3 · Status</span>
           <h2 className="text-xl font-extrabold text-[#2C1810]">Your Requests</h2>
@@ -363,7 +357,7 @@ export default function CustomCakeView() {
         ) : myRequests.length === 0 ? (
           <p className="text-sm text-[#7F8C8D]">No custom cake requests yet.</p>
         ) : (
-          <div className="space-y-3 max-h-[680px] overflow-y-auto pr-1">
+          <div className="space-y-3 flex-1 overflow-y-auto pr-1 min-h-0 max-h-[540px]">
             {myRequests.map((c) => {
               const isPending = ['PENDING', 'pending'].includes(c.status);
               return (

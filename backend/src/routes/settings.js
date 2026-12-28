@@ -2,9 +2,26 @@ const express = require('express');
 const { Setting } = require('../models');
 const { requireAuth, requireRoles } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errorHandler');
-const { ensureDefaultSettings } = require('../services/seedService');
 
 const router = express.Router();
+
+const DEFAULT_SETTINGS = [
+  { key: 'bakery.name', value: 'Freshco Bakers', category: 'general' },
+  { key: 'bakery.tagline', value: 'Artisanal Bakery & Cake Studio', category: 'general' },
+  { key: 'delivery.fee_flat', value: { amount: 150 }, category: 'delivery' },
+  { key: 'delivery.free_above', value: { amount: 3000 }, category: 'delivery' },
+  { key: 'payment.cash_on_delivery', value: true, category: 'payment' },
+  { key: 'payment.online_card', value: true, category: 'payment' },
+];
+
+async function ensureDefaultSettings() {
+  for (const s of DEFAULT_SETTINGS) {
+    const existing = await Setting.findOne({ key: s.key });
+    if (!existing) {
+      await Setting.create({ key: s.key, value: s.value, category: s.category });
+    }
+  }
+}
 
 async function getSettingsDict() {
   await ensureDefaultSettings();
@@ -44,4 +61,5 @@ router.put(
   })
 );
 
+router.ensureDefaultSettings = ensureDefaultSettings;
 module.exports = router;

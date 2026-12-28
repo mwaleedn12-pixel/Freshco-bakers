@@ -72,7 +72,6 @@
         </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-amber" onclick="seedDemoData()">🌱 Seed Demo Data</button>
         <a class="btn btn-ghost" href="<%= apiPrefix %>/docs">📖 API Reference</a>
         <a class="btn btn-ghost" href="/" target="_blank">🛍️ Storefront</a>
       </div>
@@ -123,7 +122,6 @@
           </div>
           <div class="row">
             <input id="authToken" class="input" placeholder="Bearer JWT Token (optional)" oninput="updateCurl()" />
-            <button class="btn btn-ghost" style="white-space:nowrap;" onclick="autoLoginAdmin()">🔑 Get Admin Token</button>
           </div>
           <textarea id="reqBody" rows="3" placeholder='JSON request body (for POST/PUT/PATCH)' oninput="updateCurl()"></textarea>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:12px; color:var(--muted);">
@@ -152,16 +150,6 @@
           <div class="diag-item"><span>Environment</span><strong><%= env %></strong></div>
           <div class="diag-item"><span>API Base URL</span><code><%= apiPrefix %></code></div>
           <div class="diag-item"><span>Rate Limiter</span><strong><%= rateLimit %> req/min</strong></div>
-        </div>
-
-        <div class="card">
-          <h2 style="font-size:16px; font-weight:800; margin-bottom:4px;">🔐 Demo Credentials</h2>
-          <p style="font-size:12px; color:var(--muted);">All demo accounts use password: <code>password123</code></p>
-          <div class="cred-row"><span>Owner</span><code>owner@freshco.com</code></div>
-          <div class="cred-row"><span>Admin</span><code>admin@freshco.com</code></div>
-          <div class="cred-row"><span>Manager</span><code>manager@freshco.com</code></div>
-          <div class="cred-row"><span>Cashier (POS)</span><code>cashier@freshco.com</code></div>
-          <div class="cred-row"><span>Customer</span><code>sara@gmail.com</code></div>
         </div>
 
         <div class="card">
@@ -231,27 +219,6 @@
         document.getElementById('diagDb').textContent = d.database;
       } catch (e) {
         document.getElementById('diagDb').textContent = 'error';
-      }
-    }
-
-    async function seedDemoData() {
-      const res = await fetch(`${API_PREFIX}/system/seed`, { method: 'POST' });
-      const d = await res.json();
-      showToast(d.message || 'Seeded!');
-      refreshStats();
-    }
-
-    async function autoLoginAdmin() {
-      const res = await fetch(`${API_PREFIX}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'admin@freshco.com', password: 'password123' }),
-      });
-      const d = await res.json();
-      if (d.access_token) {
-        document.getElementById('authToken').value = d.access_token;
-        updateCurl();
-        showToast('Admin JWT loaded!');
       }
     }
 

@@ -51,7 +51,7 @@ export default function AdminKanban() {
         </button>
       </div>
 
-      <div className="flex gap-4 overflow-x-auto pb-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {COLUMNS.map((col) => {
           const colOrders =
             col.key === 'DONE'
@@ -59,15 +59,15 @@ export default function AdminKanban() {
               : orders.filter((o) => o.status === col.key);
 
           return (
-            <div key={col.key} className="min-w-[230px] flex-1 bg-[#FAF5EF] border border-[#E8DCCF] rounded-2xl p-3 flex flex-col">
-              <div className="flex justify-between items-center mb-3 px-1">
-                <span className="font-extrabold text-xs uppercase text-[#2C1810]">{col.label}</span>
-                <span className="px-2 py-0.5 rounded-full bg-white border border-[#E8DCCF] text-xs font-bold text-[#8B4513]">
+            <div key={col.key} className="min-w-0 bg-[#FAF5EF] border border-[#E8DCCF] rounded-2xl p-2.5 flex flex-col">
+              <div className="flex justify-between items-center mb-3 px-1 gap-1">
+                <span className="font-extrabold text-[11px] uppercase text-[#2C1810] truncate">{col.label}</span>
+                <span className="px-2 py-0.5 rounded-full bg-white border border-[#E8DCCF] text-[11px] font-bold text-[#8B4513] shrink-0">
                   {colOrders.length}
                 </span>
               </div>
 
-              <div className="kanban-scroll-list space-y-2.5">
+              <div className="kanban-scroll-list space-y-2 max-h-[calc(100vh-260px)] overflow-y-auto">
                 {colOrders.map((o) => (
                   <div key={o.id} className="bg-white rounded-xl border border-[#E8DCCF] p-3 shadow-sm space-y-2">
                     <div className="flex justify-between items-center">

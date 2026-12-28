@@ -1,10 +1,12 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
+const bcrypt = require('bcryptjs');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 const { connectDB, disconnectDB } = require('../src/config/db');
 const { createApp } = require('../src/app');
+const { User, Branch, Category, Product, Coupon } = require('../src/models');
 
 describe('Freshco Bakers Backend API & MongoDB Integration Tests', () => {
   let mongod;
@@ -47,16 +49,24 @@ describe('Freshco Bakers Backend API & MongoDB Integration Tests', () => {
     assert.match(docs.text, /API/);
   });
 
-  it('2. Seed demo data & system stats', async () => {
-    const seed = await request(app).post('/api/v1/system/seed');
-    assert.equal(seed.status, 200);
-    assert.equal(seed.body.status, 'success');
-    assert.ok(seed.body.details.products >= 8);
+  it('2. Seed isolated in-memory test data & check system stats', async () => {
+    const hash = await bcrypt.hash('password123', 10);
+    await User.create([
+      { name: 'Admin', email: 'admin@freshco.com', password_hash: hash, role: 'admin', status: 'active' },
+      { name: 'Cashier', email: 'cashier@freshco.com', password_hash: hash, role: 'cashier', status: 'active' },
+    ]);
+    await Branch.create({ name: 'Freshco Bakers', code: 'MAIN', address: 'H324+QHM, Adiyala Rd, Ali Town Rawalpindi', status: 'active' });
+    const cat = await Category.create({ name: 'Breads', slug: 'breads', status: 'active' });
+    await Product.create([
+      { sku: 'SD-001', barcode: '890123456001', name: 'Sourdough Loaf', slug: 'sourdough-loaf', price: 450, category_id: cat.id, status: 'active', is_available: true },
+      { sku: 'CK-002', barcode: '890123456002', name: 'Chocolate Cake', slug: 'chocolate-cake', price: 1800, category_id: cat.id, status: 'active', is_available: true },
+    ]);
+    await Coupon.create({ code: 'WELCOME10', type: 'PERCENTAGE', value: 10, min_order_amount: 500, status: 'active' });
 
     const stats = await request(app).get('/api/v1/system/stats');
     assert.equal(stats.status, 200);
     assert.equal(stats.body.database, 'connected');
-    assert.ok(stats.body.products >= 8);
+    assert.ok(stats.body.products >= 2);
   });
 
   it('3. Auth login, register, /me, and RBAC enforcement', async () => {
@@ -95,11 +105,11 @@ describe('Freshco Bakers Backend API & MongoDB Integration Tests', () => {
   it('4. Catalog CRUD (Categories & Products)', async () => {
     const cats = await request(app).get('/api/v1/categories');
     assert.equal(cats.status, 200);
-    assert.ok(Array.isArray(cats.body) && cats.body.length >= 5);
+    assert.ok(Array.isArray(cats.body) && cats.body.length >= 1);
 
     const prods = await request(app).get('/api/v1/products?limit=100');
     assert.equal(prods.status, 200);
-    assert.ok(prods.body.items.length >= 8);
+    assert.ok(prods.body.items.length >= 2);
 
     const created = await request(app)
       .post('/api/v1/products')
@@ -224,7 +234,7 @@ describe('Freshco Bakers Backend API & MongoDB Integration Tests', () => {
       .get('/api/v1/analytics/dashboard')
       .set('Authorization', `Bearer ${adminToken}`);
     assert.equal(dash.status, 200);
-    assert.ok(dash.body.total_orders >= 4);
+    assert.ok(dash.body.total_orders >= 2);
     assert.ok(dash.body.revenue > 0);
   });
 });

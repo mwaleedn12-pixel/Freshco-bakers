@@ -25,7 +25,9 @@ router.get(
     const productSales = {};
     for (const o of orders) {
       for (const item of o.items || []) {
-        const key = item.product_name || 'Item';
+        const name = String(item.product_name || '');
+        if (!item.product_id || name.toLowerCase().startsWith('custom cake')) continue;
+        const key = name || 'Item';
         productSales[key] = (productSales[key] || 0) + Number(item.quantity || 0);
       }
     }

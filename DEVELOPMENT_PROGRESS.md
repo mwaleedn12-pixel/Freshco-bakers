@@ -75,3 +75,10 @@
 - **Custom Cake 3-Column UI (`CustomCakeView.jsx`):** Rebuilt into 3 sections (Cake Architect with live Cake Price, Personal Info & Order Summary without Special Instructions/Promo Code with `Submit Cake Request` button, and Your Requests with cancel-before-confirmed).
 - **Admin Cake Requests Tab (`AdminCakeRequests.jsx`, `Header.jsx`, `App.jsx`):** Added 5-column Kanban board (no `DELIVERED / PICKED UP` column; cancel only in `PENDING`; completing moves the order to Orders Board).
 - **JWT Authentication Verified:** Confirmed already implemented in `backend/src/middleware/auth.js` (`jsonwebtoken` sign/verify, Bearer token, RBAC) and `frontend/src/api/client.js`.
+
+### [2026-12-28] Phase 10: Custom Cakes Polish, Orders Board Layout, POS Scroll & Demo Code Removal
+- **Custom Cakes (`CustomCakeView.jsx`):** Removed `"Live pricing based on Pakistani bakery rates."`, removed `Theme / Color Palette`, removed `Cake Price` box from Step 1, matched `Cake Message / Inscription` height to other inputs with internal scroll, and aligned all 3 columns to equal height with scrollable `Your Requests`.
+- **Track Order (`OrdersView.jsx`):** Removed `1234567890` placeholder.
+- **Admin Dashboard (`analytics.js`, `AdminKanban.jsx`):** Excluded custom cake orders from `Top Selling Products`, and laid out all 6 Orders Board columns in a responsive grid without horizontal scrolling (vertical scroll only when overflowing).
+- **Cashier POS (`PosView.jsx`):** Added conditional vertical scroll on Quick Menu items when overflowing.
+- **Demo Seed Code Removed Safely:** Removed `seedService.js`, `seed.js`, `POST /api/v1/system/seed`, and demo credentials/buttons from `dashboard.ejs`. Kept `ensureDefaultSettings()` inside `settings.js`. Did NOT touch any cloud MongoDB data.
