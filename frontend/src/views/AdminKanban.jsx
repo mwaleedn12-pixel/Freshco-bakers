@@ -14,6 +14,7 @@ const COLUMNS = [
 export default function AdminKanban() {
   const { request, showToast } = useApp();
   const [orders, setOrders] = useState([]);
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
   const loadOrders = useCallback(async () => {
     try {
@@ -79,7 +80,7 @@ export default function AdminKanban() {
                     <div className="text-xs font-bold text-[#2C1810]">
                       {o.customer_name || 'Walk-in'} · {money(o.total)}
                     </div>
-                    {o.has_receipt && (
+                    {col.key !== 'DONE' && o.has_receipt && (
                       <a
                         href={`${API_BASE}/orders/${o.id}/receipt`}
                         target="_blank"
@@ -102,6 +103,15 @@ export default function AdminKanban() {
                       {col.key !== 'DONE' && (
                         <button
                           type="button"
+                          onClick={() => setSelectedOrder(o)}
+                          className="btn-secondary py-1 px-2 text-[11px]"
+                        >
+                          Details
+                        </button>
+                      )}
+                      {col.key !== 'DONE' && (
+                        <button
+                          type="button"
                           onClick={() => updateStatus(o.id, 'CANCELLED')}
                           className="btn-secondary py-1 px-2 text-[11px] text-[#E74C3C]"
                         >
@@ -116,6 +126,66 @@ export default function AdminKanban() {
           );
         })}
       </div>
+
+      {selectedOrder && (
+        <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-[540px] max-h-[85vh] overflow-y-auto p-6 border border-[#E8DCCF] space-y-4">
+            <div className="flex justify-between items-center">
+              <div>
+                <h2 className="text-xl font-extrabold text-[#2C1810]">Order Details</h2>
+                <div className="text-xs font-mono font-bold text-[#8B4513]">{selectedOrder.order_number}</div>
+              </div>
+              <button type="button" onClick={() => setSelectedOrder(null)} className="btn-secondary px-3 py-1.5 text-xs">
+                ✕
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-sm bg-[#FAF5EF] rounded-2xl p-4 border border-[#E8DCCF]">
+              <div><div className="text-[11px] font-bold uppercase text-[#7F8C8D]">Customer Name</div><div className="font-bold text-[#2C1810]">{selectedOrder.customer_name || 'Walk-in'}</div></div>
+              <div><div className="text-[11px] font-bold uppercase text-[#7F8C8D]">WhatsApp / Phone</div><div className="font-bold text-[#2C1810]">{selectedOrder.customer_phone || '—'}</div></div>
+              <div><div className="text-[11px] font-bold uppercase text-[#7F8C8D]">Order Type</div><div className="font-bold text-[#2C1810]">{selectedOrder.order_type}</div></div>
+              <div><div className="text-[11px] font-bold uppercase text-[#7F8C8D]">Payment</div><div className="font-bold text-[#2C1810]">{selectedOrder.payment_method} ({selectedOrder.payment_status})</div></div>
+              <div className="col-span-2">
+                <div className="text-[11px] font-bold uppercase text-[#7F8C8D]">
+                  {selectedOrder.order_type === 'PICKUP' ? 'Pickup Location' : 'Delivery Address'}
+                </div>
+                <div className="font-bold text-[#2C1810]">
+                  {selectedOrder.order_type === 'PICKUP'
+                    ? 'H324+QHM, Adiyala Rd, Ali Town Rawalpindi'
+                    : selectedOrder.delivery_address || '—'}
+                </div>
+              </div>
+              {selectedOrder.notes && (
+                <div className="col-span-2">
+                  <div className="text-[11px] font-bold uppercase text-[#7F8C8D]">Notes / Special Instructions</div>
+                  <div className="text-[#2C1810]">{selectedOrder.notes}</div>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-xs font-extrabold uppercase text-[#7F8C8D]">Items</div>
+              {(selectedOrder.items || []).map((item, idx) => (
+                <div key={idx} className="flex justify-between text-sm bg-[#FAF5EF] px-3 py-2 rounded-xl border border-[#E8DCCF]">
+                  <span>{item.quantity}x {item.product_name}</span>
+                  <span className="font-bold text-[#8B4513]">{money(item.total)}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-[#E8DCCF] pt-3 space-y-1 text-sm">
+              <div className="flex justify-between"><span>Subtotal</span><span>{money(selectedOrder.subtotal)}</span></div>
+              {Number(selectedOrder.discount_total) > 0 && (
+                <div className="flex justify-between text-[#27AE60]"><span>Discount</span><span>-{money(selectedOrder.discount_total)}</span></div>
+              )}
+              <div className="flex justify-between"><span>Delivery Fee</span><span>{Number(selectedOrder.delivery_fee) === 0 ? 'FREE' : money(selectedOrder.delivery_fee)}</span></div>
+              <div className="flex justify-between font-extrabold text-base pt-1 border-t border-[#E8DCCF]">
+                <span>Total</span><span className="text-[#8B4513]">{money(selectedOrder.total)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

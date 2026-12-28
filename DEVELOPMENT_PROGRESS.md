@@ -88,3 +88,7 @@
 - **Reload vs New/Duplicate Tab (`AppContext.jsx`, `AuthModal.jsx`):** Stored `token`, `currentRole`, and `currentTab` in `sessionStorage` and checked `performance.getEntriesByType('navigation')[0]?.type === 'reload'` so refreshing stays on the current page while opening/duplicating a tab starts on the guest Home page.
 - **Cashier POS (`App.jsx`, `PosView.jsx`):** Locked POS shell to `h-screen overflow-hidden` so there is no page vertical scrollbar; Quick Menu grid has its own scrollbar only when overflowing.
 - **Custom Cakes (`CustomCakeView.jsx`, `customCakes.js`):** Expanded `Cake Message / Inscription` to fill remaining space in Step 1 with overflow-only scrollbar, and set delivery fee to always be `FREE` (`0`).
+
+### [2026-12-28] Phase 12: Admin Order & Custom Cake Details Modal
+- Added `Details` button and modal dialog on order cards in both `AdminKanban.jsx` and `AdminCakeRequests.jsx` showing all customer-entered order details.
+- Hidden both `Details` and `Download Receipt` when orders are in the `DELIVERED / PICKED UP` column.
