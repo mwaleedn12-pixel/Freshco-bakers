@@ -71,8 +71,8 @@ export default function PosView() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center flex-wrap gap-3">
+    <div className="flex flex-col h-full min-h-0 gap-4">
+      <div className="flex justify-between items-center flex-wrap gap-3 shrink-0">
         <div>
           <h1 className="text-2xl font-extrabold text-[#2C1810]">POS Counter Terminal</h1>
           <p className="text-sm text-[#7F8C8D]">Fast barcode billing &amp; 58/80mm thermal receipt printing</p>
@@ -82,10 +82,10 @@ export default function PosView() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-5 flex-1 min-h-0">
         {/* Left: Barcode + Quick Items */}
-        <div className="space-y-5">
-          <form onSubmit={handleBarcodeScan} className="flex gap-3 bg-white p-4 rounded-2xl border border-[#E8DCCF] shadow-sm">
+        <div className="flex flex-col gap-4 min-h-0">
+          <form onSubmit={handleBarcodeScan} className="flex gap-3 bg-white p-3.5 rounded-2xl border border-[#E8DCCF] shadow-sm shrink-0">
             <input
               className="form-control font-mono"
               placeholder="Scan barcode or enter SKU (e.g. 890123456001 or SD-001)..."
@@ -97,12 +97,12 @@ export default function PosView() {
             </button>
           </form>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 max-h-[calc(100vh-270px)] overflow-y-auto pr-1">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 overflow-y-auto pr-1 content-start flex-1 min-h-0">
             {products.map((p) => (
               <Tilt3DCard
                 key={p.id}
                 onClick={() => addItemToPos(p)}
-                className="bg-white rounded-2xl border border-[#E8DCCF] p-3.5 shadow-sm cursor-pointer hover:border-[#8B4513]"
+                className="bg-white rounded-2xl border border-[#E8DCCF] p-3.5 shadow-sm cursor-pointer hover:border-[#8B4513] h-fit"
               >
                 <div className="text-[10px] font-mono text-[#7F8C8D]">{p.sku}</div>
                 <div className="font-bold text-sm text-[#2C1810] mt-1 line-clamp-2">{p.name}</div>
@@ -113,13 +113,15 @@ export default function PosView() {
         </div>
 
         {/* Right: Counter Cart */}
-        <div className="bg-white rounded-2xl border border-[#E8DCCF] p-5 shadow-sm flex flex-col justify-between space-y-4 h-fit">
-          <div>
-            <h2 className="text-lg font-extrabold text-[#2C1810] mb-3">Counter Order</h2>
+        <div className="bg-white rounded-2xl border border-[#E8DCCF] p-5 shadow-sm flex flex-col justify-between gap-4 min-h-0 overflow-hidden">
+          <div className="flex flex-col min-h-0 flex-1">
+            <h2 className="text-lg font-extrabold text-[#2C1810] mb-3 shrink-0">Counter Order</h2>
             {posCart.length === 0 ? (
-              <div className="text-center py-8 text-sm text-[#7F8C8D]">Tap any item or scan barcode to begin.</div>
+              <div className="flex-1 flex items-center justify-center text-center text-sm text-[#7F8C8D]">
+                Tap any item or scan barcode to begin.
+              </div>
             ) : (
-              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+              <div className="space-y-2 overflow-y-auto pr-1 flex-1 min-h-0">
                 {posCart.map((item, idx) => (
                   <div key={item.product_id} className="flex items-center justify-between gap-2 bg-[#FAF5EF] p-2.5 rounded-xl border border-[#E8DCCF]">
                     <div className="min-w-0">

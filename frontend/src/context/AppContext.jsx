@@ -6,11 +6,40 @@ const AppContext = createContext(null);
 const CUSTOMER_TABS = ['home', 'catalog', 'cake', 'orders'];
 const ADMIN_TABS = ['overview', 'products', 'orders-kanban', 'cake-requests', 'settings'];
 
+function isPageReload() {
+  try {
+    const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+    return navEntry?.type === 'reload';
+  } catch (_) {
+    return false;
+  }
+}
+
 export function AppProvider({ children }) {
-  const [token, setToken] = useState(null);
+  const [token, setToken] = useState(() => (isPageReload() ? sessionStorage.getItem('freshco_token') || null : null));
   const [currentUser, setCurrentUser] = useState(null);
-  const [currentRole, setCurrentRole] = useState('customer');
-  const [currentTab, setCurrentTab] = useState('home');
+  const [currentRole, setCurrentRole] = useState(() => (isPageReload() ? sessionStorage.getItem('freshco_role') || 'customer' : 'customer'));
+  const [currentTab, setCurrentTab] = useState(() => (isPageReload() ? sessionStorage.getItem('freshco_tab') || 'home' : 'home'));
+  const [theme, setTheme] = useState(() => localStorage.getItem('freshco_theme') || 'light');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('freshco_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  useEffect(() => {
+    if (token) sessionStorage.setItem('freshco_token', token);
+    else sessionStorage.removeItem('freshco_token');
+  }, [token]);
+
+  useEffect(() => {
+    sessionStorage.setItem('freshco_role', currentRole);
+    sessionStorage.setItem('freshco_tab', currentTab);
+  }, [currentRole, currentTab]);
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -45,6 +74,9 @@ export function AppProvider({ children }) {
     localStorage.removeItem('access_token');
     localStorage.removeItem('freshco_active_role');
     localStorage.removeItem('freshco_active_tab');
+    sessionStorage.removeItem('freshco_token');
+    sessionStorage.setItem('freshco_role', 'customer');
+    sessionStorage.setItem('freshco_tab', 'home');
     setToken(null);
     setCurrentUser(null);
     setWishlistIds([]);
@@ -96,14 +128,20 @@ export function AppProvider({ children }) {
     } catch (_) {}
   }, []);
 
-  // Init app — always start fresh on the non-registered customer home page
+  // Init app — stay on current page on reload, but start fresh on guest home for new/duplicated tabs
   useEffect(() => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('freshco_active_role');
     localStorage.removeItem('freshco_active_tab');
-    setCurrentRole('customer');
-    setCurrentTab('home');
-    window.location.hash = '#home';
+    if (!isPageReload()) {
+      sessionStorage.removeItem('freshco_token');
+      sessionStorage.setItem('freshco_role', 'customer');
+      sessionStorage.setItem('freshco_tab', 'home');
+      setToken(null);
+      setCurrentRole('customer');
+      setCurrentTab('home');
+      window.location.hash = '#home';
+    }
     refreshSettings();
     loadCatalogData();
   }, [loadCatalogData, refreshSettings]);
@@ -261,6 +299,8 @@ export function AppProvider({ children }) {
         setOrderConfirmData,
         receiptOrder,
         setReceiptOrder,
+        theme,
+        toggleTheme,
       }}
     >
       {children}

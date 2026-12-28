@@ -16,6 +16,8 @@ export default function Header() {
     setWishlistModalOpen,
     setChangePwModalOpen,
     logout,
+    theme,
+    toggleTheme,
   } = useApp();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -160,6 +162,15 @@ export default function Header() {
               </span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+            className="w-10 h-10 rounded-xl bg-[#FAF5EF] border border-[#E8DCCF] flex items-center justify-center text-[#8B4513] hover:border-[#8B4513] cursor-pointer transition"
+          >
+            <i className={`fa-solid ${theme === 'dark' ? 'fa-sun text-[#F39C12]' : 'fa-moon'}`} />
+          </button>
 
           <div className="relative" ref={dropdownRef}>
             <button type="button" onClick={handleUserBtnClick} className="btn-primary">

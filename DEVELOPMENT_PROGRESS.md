@@ -82,3 +82,9 @@
 - **Admin Dashboard (`analytics.js`, `AdminKanban.jsx`):** Excluded custom cake orders from `Top Selling Products`, and laid out all 6 Orders Board columns in a responsive grid without horizontal scrolling (vertical scroll only when overflowing).
 - **Cashier POS (`PosView.jsx`):** Added conditional vertical scroll on Quick Menu items when overflowing.
 - **Demo Seed Code Removed Safely:** Removed `seedService.js`, `seed.js`, `POST /api/v1/system/seed`, and demo credentials/buttons from `dashboard.ejs`. Kept `ensureDefaultSettings()` inside `settings.js`. Did NOT touch any cloud MongoDB data.
+
+### [2026-12-28] Phase 11: Dark/Light Theme, Reload Persistence, POS Layout & Custom Cake Free Delivery
+- **Theme Toggle (`index.css`, `Header.jsx`, `AppContext.jsx`):** Added warm artisanal gradient light background, full dark espresso bakery theme, and light/dark toggle button left of the Profile/Sign In button across all dashboards (persisted in `localStorage`).
+- **Reload vs New/Duplicate Tab (`AppContext.jsx`, `AuthModal.jsx`):** Stored `token`, `currentRole`, and `currentTab` in `sessionStorage` and checked `performance.getEntriesByType('navigation')[0]?.type === 'reload'` so refreshing stays on the current page while opening/duplicating a tab starts on the guest Home page.
+- **Cashier POS (`App.jsx`, `PosView.jsx`):** Locked POS shell to `h-screen overflow-hidden` so there is no page vertical scrollbar; Quick Menu grid has its own scrollbar only when overflowing.
+- **Custom Cakes (`CustomCakeView.jsx`, `customCakes.js`):** Expanded `Cake Message / Inscription` to fill remaining space in Step 1 with overflow-only scrollbar, and set delivery fee to always be `FREE` (`0`).

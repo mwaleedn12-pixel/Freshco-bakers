@@ -107,8 +107,8 @@ router.post(
     if (!flavour || !size) throw new ApiError(400, 'flavour and size are required');
 
     const cake_price = calculateCakePrice({ flavour, size, cream, requested_date });
-    const delivery_fee = await getDeliveryFee(order_type, cake_price);
-    const total = Number((cake_price + delivery_fee).toFixed(2));
+    const delivery_fee = 0;
+    const total = Number(cake_price.toFixed(2));
 
     const cake = await CustomCakeRequest.create({
       customer_id: req.user.id,

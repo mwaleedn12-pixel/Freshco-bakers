@@ -48,10 +48,12 @@ function MainShell() {
     return <CustomerHome />;
   };
 
+  const isPos = currentRole === 'pos';
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={`flex flex-col ${isPos ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
       <Header />
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 py-8">
+      <main className={`flex-1 max-w-[1280px] w-full mx-auto px-6 ${isPos ? 'py-4 min-h-0 flex flex-col overflow-hidden' : 'py-8'}`}>
         {renderContent()}
       </main>
       {currentRole === 'customer' && <Footer />}

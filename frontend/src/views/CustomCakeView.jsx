@@ -68,10 +68,8 @@ export default function CustomCakeView() {
     [flavour, size, cream, requestedDate]
   );
 
-  const flatFee = Number(settings?.['delivery.fee_flat']?.value?.amount ?? settings?.['delivery.fee_flat']?.value ?? 150);
-  const freeAbove = Number(settings?.['delivery.free_above']?.value?.amount ?? settings?.['delivery.free_above']?.value ?? 3000);
-  const deliveryFee = orderType === 'DELIVERY' ? (cakePrice >= freeAbove ? 0 : flatFee) : 0;
-  const total = cakePrice + deliveryFee;
+  const deliveryFee = 0;
+  const total = cakePrice;
 
   useEffect(() => {
     setPaymentMethod(orderType === 'DELIVERY' ? 'COD' : 'CASH');
@@ -233,11 +231,10 @@ export default function CustomCakeView() {
           <input type="date" className="form-control" required value={requestedDate} onChange={(e) => setRequestedDate(e.target.value)} />
         </div>
 
-        <div>
+        <div className="flex-1 flex flex-col min-h-0">
           <label className="block text-xs font-bold text-[#7F8C8D] uppercase mb-1">Cake Message / Inscription</label>
           <textarea
-            rows={1}
-            className="form-control h-[42px] resize-none overflow-y-auto"
+            className="form-control flex-1 min-h-[100px] resize-none overflow-y-auto"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
           />

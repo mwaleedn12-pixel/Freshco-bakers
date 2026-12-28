@@ -57,10 +57,8 @@ describe('Freshco Bakers Backend API & MongoDB Integration Tests', () => {
     ]);
     await Branch.create({ name: 'Freshco Bakers', code: 'MAIN', address: 'H324+QHM, Adiyala Rd, Ali Town Rawalpindi', status: 'active' });
     const cat = await Category.create({ name: 'Breads', slug: 'breads', status: 'active' });
-    await Product.create([
-      { sku: 'SD-001', barcode: '890123456001', name: 'Sourdough Loaf', slug: 'sourdough-loaf', price: 450, category_id: cat.id, status: 'active', is_available: true },
-      { sku: 'CK-002', barcode: '890123456002', name: 'Chocolate Cake', slug: 'chocolate-cake', price: 1800, category_id: cat.id, status: 'active', is_available: true },
-    ]);
+    await Product.create({ sku: 'SD-001', barcode: '890123456001', name: 'Sourdough Loaf', slug: 'sourdough-loaf', price: 450, category_id: cat.id, status: 'active', is_available: true });
+    await Product.create({ sku: 'CK-002', barcode: '890123456002', name: 'Chocolate Cake', slug: 'chocolate-cake', price: 1800, category_id: cat.id, status: 'active', is_available: true });
     await Coupon.create({ code: 'WELCOME10', type: 'PERCENTAGE', value: 10, min_order_amount: 500, status: 'active' });
 
     const stats = await request(app).get('/api/v1/system/stats');

@@ -32,10 +32,115 @@
 
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  background-color: var(--bg-light);
+  background: radial-gradient(circle at top left, #FFF7EC 0%, #FAF0E2 45%, #F5E6D3 100%);
+  background-attachment: fixed;
   color: var(--text-main);
   margin: 0;
   min-height: 100vh;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* Dark Theme */
+html[data-theme='dark'] {
+  --text-main: #FAF0E6;
+  --text-muted: #C2AFA0;
+  --bg-light: #231912;
+  --surface: #1B130E;
+  --border: #3B2B20;
+}
+
+html[data-theme='dark'] body {
+  background: radial-gradient(circle at top left, #241912 0%, #17100B 48%, #100B08 100%);
+  background-attachment: fixed;
+  color: #FAF0E6;
+}
+
+html[data-theme='dark'] header {
+  background: rgba(27, 19, 14, 0.92) !important;
+  border-color: #3B2B20 !important;
+}
+
+html[data-theme='dark'] .bg-white,
+html[data-theme='dark'] .bg-white\/95,
+html[data-theme='dark'] .bg-white\/90 {
+  background-color: #1E150F !important;
+}
+
+html[data-theme='dark'] .bg-\[\#FAF5EF\] {
+  background-color: #2A1F17 !important;
+}
+
+html[data-theme='dark'] .text-\[\#2C1810\] {
+  color: #FAF0E6 !important;
+}
+
+html[data-theme='dark'] .text-\[\#7F8C8D\] {
+  color: #C2AFA0 !important;
+}
+
+html[data-theme='dark'] .text-\[\#8B4513\] {
+  color: #F3A85A !important;
+}
+
+html[data-theme='dark'] .border-\[\#E8DCCF\],
+html[data-theme='dark'] .border-\[\#FAF5EF\] {
+  border-color: #3B2B20 !important;
+}
+
+html[data-theme='dark'] .form-control {
+  background-color: #140E0A !important;
+  color: #FAF0E6 !important;
+  border-color: #4A3729 !important;
+}
+
+html[data-theme='dark'] .btn-secondary {
+  background-color: #2A1F17 !important;
+  color: #FAF0E6 !important;
+  border-color: #4A3729 !important;
+}
+
+html[data-theme='dark'] .btn-secondary:hover {
+  border-color: #E67E22 !important;
+}
+
+html[data-theme='dark'] tr:hover {
+  background-color: #261C15 !important;
+}
+
+html[data-theme='dark'] .status-PENDING, html[data-theme='dark'] .status-pending {
+  background: rgba(241, 196, 15, 0.22);
+  color: #F9E79F;
+}
+html[data-theme='dark'] .status-CONFIRMED, html[data-theme='dark'] .status-quoted {
+  background: rgba(52, 152, 219, 0.22);
+  color: #85C1E9;
+}
+html[data-theme='dark'] .status-PREPARING, html[data-theme='dark'] .status-in_progress {
+  background: rgba(230, 126, 34, 0.25);
+  color: #F8C471;
+}
+html[data-theme='dark'] .status-READY,
+html[data-theme='dark'] .status-DELIVERED,
+html[data-theme='dark'] .status-PICKED_UP,
+html[data-theme='dark'] .status-accepted,
+html[data-theme='dark'] .status-done,
+html[data-theme='dark'] .status-active,
+html[data-theme='dark'] .status-PAID {
+  background: rgba(39, 174, 96, 0.22);
+  color: #82E0AA;
+}
+html[data-theme='dark'] .status-OUT_FOR_DELIVERY {
+  background: rgba(155, 89, 182, 0.24);
+  color: #D2B4DE;
+}
+html[data-theme='dark'] .status-CANCELLED,
+html[data-theme='dark'] .status-RETURNED,
+html[data-theme='dark'] .status-REFUNDED,
+html[data-theme='dark'] .status-cancelled,
+html[data-theme='dark'] .status-rejected,
+html[data-theme='dark'] .status-archived {
+  background: rgba(231, 76, 60, 0.22);
+  color: #F5B7B1;
 }
 
 h1, h2, h3, h4, h5, h6, .brand-title {
@@ -95,7 +200,7 @@ h1, h2, h3, h4, h5, h6, .brand-title {
 }
 .form-control:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.1);
+  box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.14);
 }
 
 .status-badge {
