@@ -163,8 +163,8 @@ export default function CartModal() {
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-[820px] max-h-[90vh] overflow-y-auto p-7 border border-[#E8DCCF]">
-        <div className="flex justify-between items-center mb-5">
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-[820px] p-6 border border-[#E8DCCF]">
+        <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-extrabold text-[#2C1810] flex items-center gap-2">
             <i className="fa-solid fa-basket-shopping text-[#8B4513]" /> Your Cart
           </h2>

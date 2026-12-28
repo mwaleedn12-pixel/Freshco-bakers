@@ -30,9 +30,23 @@ export default function AdminKanban() {
   }, [loadOrders]);
 
   const updateStatus = async (orderId, status) => {
-    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              status,
+              payment_status: status === 'CONFIRMED' && o.payment_method === 'ONLINE' ? 'PAID' : o.payment_status,
+            }
+          : o
+      )
+    );
     try {
-      await request(`/orders/${orderId}/status`, { method: 'PATCH', body: { status } });
+      const updated = await request(`/orders/${orderId}/status`, { method: 'PATCH', body: { status } });
+      if (updated) {
+        setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
+        setSelectedOrder((prev) => (prev && prev.id === orderId ? updated : prev));
+      }
       showToast(`Order moved to ${status}`, 'success');
     } catch (e) {
       showToast(e.message, 'error');
