@@ -1,8 +1,10 @@
 export const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
-  (typeof window !== 'undefined' && window.location.port === '8000'
-    ? `${window.location.origin}/api/v1`
-    : 'http://localhost:8000/api/v1');
+  (import.meta.env.PROD
+    ? '/api/v1'
+    : typeof window !== 'undefined' && window.location.port === '8000'
+      ? `${window.location.origin}/api/v1`
+      : 'http://localhost:8000/api/v1');
 
 export function money(n) {
   const num = Number(n || 0);

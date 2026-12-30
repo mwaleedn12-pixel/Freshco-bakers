@@ -3,11 +3,14 @@ const mongoose = require('mongoose');
 const env = require('./env');
 
 let memoryServer = null;
+let connectionPromise = null;
 
 async function connectDB(uriOverride = null) {
   if (mongoose.connection.readyState === 1) {
     return mongoose.connection;
   }
+
+  if (connectionPromise) return connectionPromise;
 
   let uri = uriOverride || env.MONGODB_URI;
 
@@ -23,9 +26,16 @@ async function connectDB(uriOverride = null) {
   }
 
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
-  console.log(`[DB] Connected to MongoDB (${mongoose.connection.name})`);
-  return mongoose.connection;
+  connectionPromise = mongoose.connect(uri)
+    .then(() => {
+      console.log(`[DB] Connected to MongoDB (${mongoose.connection.name})`);
+      return mongoose.connection;
+    })
+    .catch((err) => {
+      connectionPromise = null;
+      throw err;
+    });
+  return connectionPromise;
 }
 
 async function disconnectDB() {
@@ -36,6 +46,7 @@ async function disconnectDB() {
     await memoryServer.stop();
     memoryServer = null;
   }
+  connectionPromise = null;
 }
 
 function getDbStatus() {

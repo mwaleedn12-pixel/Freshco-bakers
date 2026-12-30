@@ -23,7 +23,10 @@ const { emitWebhook } = require('../services/webhookService');
 
 const router = express.Router();
 
-const uploadsDir = path.join(__dirname, '..', '..', 'uploads');
+// Vercel functions can only write to /tmp, which is ephemeral between invocations.
+const uploadsDir = process.env.VERCEL
+  ? path.join('/tmp', 'freshco-uploads')
+  : path.join(__dirname, '..', '..', 'uploads');
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 
 const upload = multer({

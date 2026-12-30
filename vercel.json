@@ -1,0 +1,16 @@
+{
+  "installCommand": "npm --prefix frontend install --include=dev && npm --prefix backend install --include=dev",
+  "buildCommand": "npm run build",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "backend/src/views/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__path=/api/$1"
+    }
+  ]
+}
